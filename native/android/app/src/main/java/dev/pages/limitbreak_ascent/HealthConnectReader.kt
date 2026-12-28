@@ -7,6 +7,7 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -35,6 +36,49 @@ class HealthConnectReader(private val context: Context) {
         if ("steps" in scopes) add(HealthPermission.getReadPermission(StepsRecord::class))
         if ("distance" in scopes) add(HealthPermission.getReadPermission(DistanceRecord::class))
         if ("sleep" in scopes) add(HealthPermission.getReadPermission(SleepSessionRecord::class))
+    }
+
+    fun writeExercisePermission(): String =
+        HealthPermission.getWritePermission(ExerciseSessionRecord::class)
+
+    suspend fun hasWritePermission(): Boolean {
+        if (!isAvailable()) return false
+        val granted = HealthConnectClient.getOrCreate(context)
+            .permissionController
+            .getGrantedPermissions()
+        return writeExercisePermission() in granted
+    }
+
+    suspend fun writeWorkout(
+        id: String,
+        name: String,
+        goal: String,
+        startedMs: Long,
+        endedMs: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Boolean {
+        if (!hasWritePermission()) return false
+        if (endedMs <= startedMs) return false
+        val safeId = HealthConnectWindow.sanitizeExternalId(id)
+        val startInstant = Instant.ofEpochMilli(startedMs)
+        val endInstant = Instant.ofEpochMilli(endedMs)
+        val exerciseType = when (goal.lowercase()) {
+            "strength" -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
+            "mobility", "recovery" -> ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING
+            "endurance" -> ExerciseSessionRecord.EXERCISE_TYPE_EXERCISE_CLASS
+            else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
+        }
+        val record = ExerciseSessionRecord(
+            startTime = startInstant,
+            startZoneOffset = zone.rules.getOffset(startInstant),
+            endTime = endInstant,
+            endZoneOffset = zone.rules.getOffset(endInstant),
+            metadata = Metadata.manualEntry(clientRecordId = "limitbreak-$safeId"),
+            exerciseType = exerciseType,
+            title = name.trim().ifBlank { "LIMITBREAK workout" }.take(100),
+        )
+        HealthConnectClient.getOrCreate(context).insertRecords(listOf(record))
+        return true
     }
 
     suspend fun missingPermissions(rawScopes: List<String>): Pair<Set<String>, Set<String>> {

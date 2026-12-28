@@ -17,6 +17,7 @@ import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.GeolocationPermissions
@@ -87,6 +88,8 @@ class MainActivity : AppCompatActivity() {
     private var pendingSave: PendingSave? = null
     private var pendingShareDone: (() -> Unit)? = null
     private var pendingHealthRequest: Pair<Set<String>, () -> Unit>? = null
+    private var pendingHealthWriteDone: ((Boolean) -> Unit)? = null
+    private var askedNotificationPermission = false
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -155,6 +158,19 @@ class MainActivity : AppCompatActivity() {
                 healthReader.markReviewed(req.first)
                 req.second.invoke()
             }
+        }
+
+    private val healthWritePermissionLauncher =
+        registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+            externalFlowActive = false
+            val done = pendingHealthWriteDone
+            pendingHealthWriteDone = null
+            done?.invoke(healthReader.writeExercisePermission() in granted)
+        }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            externalFlowActive = false
         }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -585,6 +601,100 @@ class MainActivity : AppCompatActivity() {
                         replyErr(replyProxy, id, err.message ?: "Could not read Health Connect.")
                     }
                 }
+            }
+
+            "health.requestWrite" -> {
+                lifecycleScope.launch {
+                    try {
+                        if (!healthReader.isAvailable()) {
+                            replyOk(replyProxy, id, false)
+                            return@launch
+                        }
+                        val already = withContext(Dispatchers.IO) {
+                            healthReader.hasWritePermission()
+                        }
+                        if (already) {
+                            replyOk(replyProxy, id, true)
+                        } else {
+                            pendingHealthWriteDone = { granted ->
+                                replyOk(replyProxy, id, granted)
+                            }
+                            externalFlowActive = true
+                            healthWritePermissionLauncher.launch(
+                                setOf(healthReader.writeExercisePermission()),
+                            )
+                        }
+                    } catch (err: Exception) {
+                        externalFlowActive = false
+                        pendingHealthWriteDone = null
+                        replyErr(
+                            replyProxy,
+                            id,
+                            err.message ?: "Could not request Health Connect write permission.",
+                        )
+                    }
+                }
+            }
+
+            "health.writeWorkout" -> {
+                val wid = payload.optString("id")
+                val name = payload.optString("name", "LIMITBREAK workout")
+                val goal = payload.optString("goal", "Strength")
+                val started = payload.optLong("started", -1L)
+                val ended = payload.optLong("ended", -1L)
+                lifecycleScope.launch {
+                    try {
+                        val written = withContext(Dispatchers.IO) {
+                            healthReader.writeWorkout(wid, name, goal, started, ended)
+                        }
+                        replyOk(replyProxy, id, JSONObject().put("written", written))
+                    } catch (err: Exception) {
+                        replyErr(replyProxy, id, err.message ?: "Could not save workout to Health Connect.")
+                    }
+                }
+            }
+
+            "keepScreenOn" -> {
+                val enabled = payload.optBoolean("enabled", false)
+                runOnUiThread {
+                    if (enabled) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+                replyOk(replyProxy, id, enabled)
+            }
+
+            "restTimer.schedule" -> {
+                val endAtMs = payload.optLong("endAtMs", 0L)
+                val title = payload.optString("title", getString(R.string.app_name))
+                if (
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !RestTimerNotifier.hasNotificationPermission(this) &&
+                    !askedNotificationPermission
+                ) {
+                    askedNotificationPermission = true
+                    externalFlowActive = true
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                RestTimerNotifier.schedule(applicationContext, endAtMs, title)
+                replyOk(replyProxy, id, true)
+            }
+
+            "restTimer.cancel" -> {
+                RestTimerNotifier.cancel(applicationContext)
+                replyOk(replyProxy, id, true)
+            }
+
+            "widget.update" -> {
+                LimitbreakWidgetProvider.saveAndRefresh(
+                    context = applicationContext,
+                    name = payload.optString("name", ""),
+                    level = payload.optInt("level", 1),
+                    streak = payload.optInt("streak", 0),
+                    dailyFiveDone = payload.optInt("dailyFiveDone", 0),
+                    dailyFiveTotal = payload.optInt("dailyFiveTotal", 5),
+                    activeWorkout = payload.optString("activeWorkout", ""),
+                )
+                replyOk(replyProxy, id, true)
             }
 
             else -> replyErr(replyProxy, id, "Unsupported native action: $method")

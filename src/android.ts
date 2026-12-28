@@ -129,6 +129,51 @@ export function createAndroidHealthBridge(): HealthBridge {
   }
 }
 
+export async function androidKeepScreenOn(enabled: boolean) {
+  if (!isAndroidHost()) return
+  await callAndroid('keepScreenOn', { enabled }, 5000).catch(() => {})
+}
+
+export async function androidScheduleRestTimer(endAtMs: number, title: string) {
+  if (!isAndroidHost()) return
+  await callAndroid('restTimer.schedule', { endAtMs, title }, 5000).catch(() => {})
+}
+
+export async function androidCancelRestTimer() {
+  if (!isAndroidHost()) return
+  await callAndroid('restTimer.cancel', {}, 5000).catch(() => {})
+}
+
+export type WidgetSnapshot = {
+  name: string
+  level: number
+  streak: number
+  dailyFiveDone: number
+  dailyFiveTotal: number
+  activeWorkout: string
+}
+
+export async function androidUpdateWidget(snapshot: WidgetSnapshot) {
+  if (!isAndroidHost()) return
+  await callAndroid('widget.update', snapshot, 5000).catch(() => {})
+}
+
+export async function androidHealthRequestWrite(): Promise<boolean> {
+  if (!isAndroidHost()) return false
+  return (await callAndroid<boolean>('health.requestWrite', {}, 120000)) === true
+}
+
+export async function androidHealthWriteWorkout(workout: {
+  id: string
+  name: string
+  goal: string
+  started: number
+  ended: number
+}): Promise<{ written: boolean }> {
+  if (!isAndroidHost()) return { written: false }
+  return callAndroid<{ written: boolean }>('health.writeWorkout', workout, 15000)
+}
+
 export function setAndroidBackHandler(handler: (() => boolean) | undefined) {
   if (typeof window === 'undefined') return
   window.__limitbreakAndroidBack = handler

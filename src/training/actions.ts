@@ -33,7 +33,14 @@ import { duplicate, healthProvider, matches, validateImport, type HealthBatch } 
 
 export type WorkoutAction =
   | { op: 'exercise'; value: Exercise }
-  | { op: 'preferences'; gear: Equipment[]; suggestions: boolean }
+  | { op: 'exerciseNote'; exercise: string; note: string }
+  | {
+      op: 'preferences'
+      gear: Equipment[]
+      suggestions: boolean
+      keepAwake?: boolean
+      healthWrite?: boolean
+    }
   | { op: 'template'; value: Template }
   | { op: 'program'; value: Program; major: boolean }
   | { op: 'reschedule'; key: string; date: string; template: string }
@@ -45,6 +52,7 @@ export type WorkoutAction =
   | { op: 'checkin'; value: CheckIn }
   | { op: 'clearLog'; date: string }
   | { op: 'import'; value: HealthBatch }
+  | { op: 'importExternal'; workouts: Workout[]; custom?: Exercise[] }
   | { op: 'forgetHealth' }
 export type TrainingCommand = { type: 'training'; action: WorkoutAction; revision?: number }
 
@@ -205,10 +213,32 @@ export function train(s: Save, cmd: TrainingCommand, now: Date) {
       t.custom.push({ ...e, name: e.name.trim() })
       break
     }
+    case 'exerciseNote': {
+      check(
+        typeof c.exercise === 'string' &&
+          /^[a-zA-Z0-9_-]{1,100}$/.test(c.exercise) &&
+          typeof c.note === 'string' &&
+          c.note.length <= 1000,
+        'Keep exercise notes under 1,000 characters.',
+      )
+      const trimmed = c.note.trim()
+      const notes = { ...(t.exerciseNotes ?? {}) }
+      if (trimmed) notes[c.exercise] = trimmed
+      else delete notes[c.exercise]
+      t.exerciseNotes = Object.keys(notes).length ? notes : undefined
+      break
+    }
     case 'preferences':
-      check(c.gear.every((e) => equipment.includes(e)) && typeof c.suggestions === 'boolean')
+      check(
+        c.gear.every((e) => equipment.includes(e)) &&
+          typeof c.suggestions === 'boolean' &&
+          (c.keepAwake === undefined || typeof c.keepAwake === 'boolean') &&
+          (c.healthWrite === undefined || typeof c.healthWrite === 'boolean'),
+      )
       t.gear = c.gear
       t.suggestions = c.suggestions
+      if (c.keepAwake !== undefined) t.keepAwake = c.keepAwake
+      if (c.healthWrite !== undefined) t.healthWrite = c.healthWrite
       break
     case 'template':
       checkTemplate(t, c.value)
@@ -310,7 +340,10 @@ export function train(s: Save, cmd: TrainingCommand, now: Date) {
     case 'correct': {
       const v = c.value
       const w = t.history.find((x) => x.id === v.id)
-      check(w && w.origin === 'Manual' && w.version === v.version, 'This session cannot be edited.')
+      check(
+        w && (w.origin === 'Manual' || w.origin === 'Imported') && w.version === v.version,
+        'This session cannot be edited.',
+      )
       const revised = {
         ...w,
         name: v.name.trim(),
@@ -329,7 +362,11 @@ export function train(s: Save, cmd: TrainingCommand, now: Date) {
     case 'remove': {
       const w = t.history.find((x) => x.id === c.id)
       check(w, 'Session no longer exists.')
-      apply(s, { type: 'undo', id: w.tx }, now)
+      if (w.origin === 'Imported' && !w.tx) {
+        t.history = t.history.filter((x) => x.id !== w.id)
+      } else {
+        apply(s, { type: 'undo', id: w.tx }, now)
+      }
       break
     }
     case 'checkin':
@@ -343,6 +380,46 @@ export function train(s: Save, cmd: TrainingCommand, now: Date) {
     case 'import':
       importHealth(s, c.value, now)
       break
+    case 'importExternal': {
+      check(Array.isArray(c.workouts) && c.workouts.length > 0 && c.workouts.length <= 500)
+      for (const ex of c.custom ?? []) {
+        checkExercise(ex)
+        if (
+          ![...library, ...t.custom].some(
+            (x) => x.id === ex.id || x.name.toLowerCase() === ex.name.trim().toLowerCase(),
+          )
+        ) {
+          t.custom.push({ ...ex, name: ex.name.trim() })
+        }
+      }
+      for (const raw of c.workouts) {
+        const w: Workout = {
+          ...raw,
+          name: raw.name.trim(),
+          origin: 'Imported',
+          tx: '',
+          pausedAt: 0,
+          pausedMs: 0,
+          restEnd: 0,
+          version: 1,
+        }
+        checkSession(t, w)
+        check(
+          validDay(w.date) &&
+            w.date <= day(now) &&
+            w.blocks.length > 0 &&
+            w.blocks.every((b) => b.sets.every((x) => x.done)),
+          'Invalid imported workout.',
+        )
+        const dup = t.history.some(
+          (x) =>
+            x.id === w.id ||
+            (x.date === w.date && x.name === w.name && Math.abs(x.started - w.started) < 60000),
+        )
+        if (!dup) t.history.push(w)
+      }
+      break
+    }
     case 'forgetHealth':
       for (const w of [...t.history])
         if (isHealthOrigin(w.origin)) apply(s, { type: 'undo', id: w.tx }, now)

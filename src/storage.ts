@@ -815,10 +815,14 @@ export function parseBackup(text: string): Save {
   delete save.realm.live
   checkRealm(save)
   checkLearning(save.learning, awards)
-  const sessionTx = new Set(save.training.history.map((w) => w.tx))
+  const sessionTx = new Set(save.training.history.filter((w) => w.tx).map((w) => w.tx))
   for (const tx of awards.values())
     if (tx.source.startsWith('session/')) check(sessionTx.has(tx.id))
   for (const w of save.training.history) {
+    if (w.origin === 'Imported') {
+      check(!w.tx)
+      continue
+    }
     const tx = awards.get(w.tx)
     check(
       tx &&

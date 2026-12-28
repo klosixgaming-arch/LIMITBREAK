@@ -13,8 +13,14 @@
     <string name="unlock_subtitle">Confirm your identity to open your local save.</string>
     <string name="unlock_action">Unlock</string>
     <string name="health_rationale_title">LIMITBREAK Health Connect Privacy</string>
-    <string name="health_rationale_body">LIMITBREAK requests optional, read-only access to Health Connect workouts, step counts, walking/running distance, and sleep duration for the past 30 days. You preview every record before importing. Steps, distance, and sleep never award XP or trigger penalties. Imported records stay in your local device save unless you enable encrypted cloud saves or export a backup file. LIMITBREAK never writes to Health Connect or shares health data with third parties.</string>
+    <string name="health_rationale_body">LIMITBREAK requests optional read access to Health Connect workouts, step counts, walking/running distance, and sleep duration for the past 30 days. You preview every record before importing. Steps, distance, and sleep never award XP or trigger penalties. If you separately turn on "Save completed workouts to Health Connect" in Training Preferences, finished manual workouts can also be saved to Health Connect. LIMITBREAK never shares health data with third parties.</string>
     <string name="close_action">Close</string>
+    <string name="rest_channel_ongoing">Active workout rest timer</string>
+    <string name="rest_channel_alert">Rest timer finished</string>
+    <string name="rest_in_progress">Rest countdown active</string>
+    <string name="rest_complete_title">Rest complete</string>
+    <string name="widget_description">Shows your LIMITBREAK level, Daily Five progress, and active workout.</string>
+    <string name="widget_default_subtitle">Tap to open LIMITBREAK</string>
 
     <style name="Theme.Limitbreak" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/obsidian</item>

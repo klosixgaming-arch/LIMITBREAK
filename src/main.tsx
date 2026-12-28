@@ -1,4 +1,10 @@
-import { isAndroidHost, setAndroidBackHandler, triggerHaptic } from './android.ts'
+import {
+  androidUpdateWidget,
+  isAndroidHost,
+  setAndroidBackHandler,
+  triggerHaptic,
+} from './android.ts'
+import { boardStats, target as dailyFiveTarget } from './duties.ts'
 import { CloudRoot, CloudDialog } from './cloud-ui.tsx'
 import { BackupCenter, RecoveryList, Preview, FilePanel } from './recovery.tsx'
 import { requestRetention } from './storage.ts'
@@ -28,7 +34,9 @@ import {
 } from './rules.ts'
 import {
   active,
+  day,
   fresh,
+  streak,
   track,
   totals,
   nutritionSkill,
@@ -679,9 +687,15 @@ function App() {
         notify(
           c.action.op === 'equip'
             ? 'Inventory updated'
-            : c.action.op === 'remove' || c.action.op === 'removeFood'
+            : c.action.op === 'remove' ||
+                c.action.op === 'removeFood' ||
+                c.action.op === 'removeSavedFood'
               ? 'Entry removed'
-              : 'Saved locally',
+              : c.action.op === 'water'
+                ? 'Hydration updated'
+                : c.action.op === 'nutritionTargets'
+                  ? 'Daily targets updated'
+                  : 'Saved locally',
         )
       } else if (c.type === 'publish') notify(c.revision ? 'Changes saved' : 'Quest accepted')
       else if (c.type === 'learning') {
@@ -710,6 +724,7 @@ function App() {
           notify(
             {
               exercise: 'Exercise saved',
+              exerciseNote: 'Exercise cue saved',
               preferences: 'Training preferences saved',
               template: 'Template saved',
               program: 'Program saved',
@@ -722,6 +737,7 @@ function App() {
               checkin: 'Check-in saved',
               clearLog: 'Check-in removed',
               import: 'Health data updated',
+              importExternal: 'Workouts imported',
               forgetHealth: 'Imported data removed',
             }[c.action.op],
           )
@@ -748,6 +764,17 @@ function App() {
       }
       current.current = next
       update(next)
+      if (isAndroidHost() && next.profile.created) {
+        const d5 = boardStats(next.realm.board, day(new Date()))
+        void androidUpdateWidget({
+          name: next.profile.name,
+          level: totals(next.ledger).character.level,
+          streak: streak(next, 'workout'),
+          dailyFiveDone: d5.done.size,
+          dailyFiveTotal: dailyFiveTarget,
+          activeWorkout: next.training.live?.name ?? '',
+        })
+      }
       return true
     } catch (e) {
       if (e instanceof Error && e.message === 'Locked save') {
