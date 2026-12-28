@@ -24,6 +24,7 @@ object RestTimerNotifier {
     private const val NOTIF_ONGOING_ID = 4101
     private const val NOTIF_COMPLETE_ID = 4102
     private const val ALARM_REQUEST_CODE = 4103
+    private const val MAX_REST_MS = 24L * 3_600_000L
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -58,7 +59,7 @@ object RestTimerNotifier {
 
     fun schedule(context: Context, endAtMs: Long, title: String) {
         val now = System.currentTimeMillis()
-        if (endAtMs <= now + 500L) {
+        if (endAtMs <= now + 500L || endAtMs > now + MAX_REST_MS) {
             cancel(context)
             return
         }
@@ -72,7 +73,7 @@ object RestTimerNotifier {
         if (hasNotificationPermission(context)) {
             val openApp = launchPendingIntent(context)
             val ongoingNotif = NotificationCompat.Builder(context, CHANNEL_ONGOING)
-                .setSmallIcon(R.mipmap.launcher)
+                .setSmallIcon(R.drawable.ic_stat_limitbreak)
                 .setContentTitle(safeTitle)
                 .setContentText(context.getString(R.string.rest_in_progress))
                 .setWhen(endAtMs)
@@ -106,7 +107,7 @@ object RestTimerNotifier {
         if (!hasNotificationPermission(context)) return
         val safeTitle = title.trim().ifBlank { context.getString(R.string.app_name) }.take(80)
         val notif = NotificationCompat.Builder(context, CHANNEL_ALERT)
-            .setSmallIcon(R.mipmap.launcher)
+            .setSmallIcon(R.drawable.ic_stat_limitbreak)
             .setContentTitle(context.getString(R.string.rest_complete_title))
             .setContentText(safeTitle)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

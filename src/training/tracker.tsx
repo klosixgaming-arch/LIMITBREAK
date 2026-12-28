@@ -403,6 +403,16 @@ function nextSupersetLetter(blocks: Block[]): string {
   return 'S' + (used.size + 1)
 }
 
+function normalizeSupersets(blocks: Block[]): Block[] {
+  const counts = new Map<string, number>()
+  for (const b of blocks) {
+    if (b.superset) counts.set(b.superset, (counts.get(b.superset) ?? 0) + 1)
+  }
+  return blocks.map((b) =>
+    b.superset && (counts.get(b.superset) ?? 0) < 2 ? { ...b, superset: undefined } : b,
+  )
+}
+
 function WorkoutBlocks({
   ui,
   value,
@@ -424,7 +434,7 @@ function WorkoutBlocks({
   const swap = (i: number, j: number) => {
     const next = blocks.slice()
     ;[next[i], next[j]] = [next[j], next[i]]
-    update(next)
+    update(normalizeSupersets(next))
   }
   const toggleSuperset = (i: number) => {
     if (i <= 0) return
@@ -432,19 +442,13 @@ function WorkoutBlocks({
     const cur = blocks[i]
     const next = blocks.slice()
     if (cur.superset && cur.superset === prev.superset) {
-      const code = cur.superset
       next[i] = { ...cur, superset: undefined }
-      const remainingSame = next.filter((b) => b.superset === code).length
-      if (remainingSame === 1) {
-        const idx = next.findIndex((b) => b.superset === code)
-        if (idx >= 0) next[idx] = { ...next[idx], superset: undefined }
-      }
     } else {
       const label = prev.superset ?? nextSupersetLetter(blocks)
       next[i - 1] = { ...prev, superset: label }
       next[i] = { ...cur, superset: label }
     }
-    update(next)
+    update(normalizeSupersets(next))
   }
   return (
     <>
@@ -550,7 +554,7 @@ function WorkoutBlocks({
                       !b.sets.some((x) => x.done) ||
                       confirm('Remove this exercise and its checked sets?')
                     )
-                      update(blocks.filter((x) => x !== b))
+                      update(normalizeSupersets(blocks.filter((x) => x !== b)))
                   }}
                 >
                   <Trash2 size={16} />
@@ -856,6 +860,8 @@ export function TemplateEditor({
 function Clocks({ s, save }: { s: Session; save: (mutate: (prev: Session) => Session) => void }) {
   const [now, tick] = useState(Date.now())
   const alertedRef = useRef<number>(0)
+  const nameRef = useRef(s.name)
+  nameRef.current = s.name
 
   useEffect(() => {
     const timer = setInterval(() => tick(Date.now()), 300)
@@ -865,12 +871,12 @@ function Clocks({ s, save }: { s: Session; save: (mutate: (prev: Session) => Ses
   const left = remaining(s, now)
 
   useEffect(() => {
-    if (s.restEnd && !s.pausedAt && left > 0) {
-      void androidScheduleRestTimer(s.restEnd, s.name || 'Rest complete')
-    } else {
+    if (s.restEnd && !s.pausedAt && s.restEnd > Date.now() + 500) {
+      void androidScheduleRestTimer(s.restEnd, nameRef.current || 'Rest complete')
+    } else if (!s.restEnd || s.pausedAt > 0) {
       void androidCancelRestTimer()
     }
-  }, [s.restEnd, s.pausedAt, s.name])
+  }, [s.restEnd, s.pausedAt])
 
   useEffect(() => {
     if (s.restEnd && !s.pausedAt && left === 0 && alertedRef.current !== s.restEnd) {
@@ -991,7 +997,6 @@ export function Tracker({
       document.removeEventListener('visibilitychange', acquire)
       void sentinel?.release().catch(() => {})
       void androidKeepScreenOn(false)
-      void androidCancelRestTimer()
     }
   }, [keepAwake])
 

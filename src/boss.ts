@@ -59,7 +59,11 @@ export function weeklyBoss(
   const baseHp = memberCount * 350
 
   const rawContribs = participants
-    .map((p) => ({ id: p.id, name: p.name, damage: Math.max(0, Math.round(p.score)) }))
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      damage: Number.isFinite(p.score) ? Math.max(0, Math.round(p.score)) : 0,
+    }))
     .sort((a, b) => b.damage - a.damage)
 
   const totalDamage = rawContribs.reduce((sum, c) => sum + c.damage, 0)

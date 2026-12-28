@@ -312,6 +312,8 @@ export function parseWorkoutCsv(
   const nameIdx = col('workout name', 'title')
   const exIdx = col('exercise name', 'exercise_title', 'exercise')
   const catIdx = col('category', 'muscle group')
+  const supersetIdx = col('superset')
+  const restIdx = col('rest (s)', 'rest')
   const setTypeIdx = col('set type', 'set_type', 'set order')
   const weightKgIdx = col('weight (kgs)', 'weight_kg', 'weight (kg)')
   const weightLbIdx = col('weight (lbs)', 'weight_lbs', 'weight (lb)')
@@ -337,8 +339,10 @@ export function parseWorkoutCsv(
         : 'Strong / Hevy'
 
   const existingByName = new Map<string, Exercise>()
+  const usedIds = new Set<string>()
   for (const ex of [...library, ...t.custom]) {
     existingByName.set(ex.name.toLowerCase(), ex)
+    usedIds.add(ex.id)
   }
   const addedCustom: Exercise[] = []
 
@@ -364,15 +368,21 @@ export function parseWorkoutCsv(
     const matchedGroup =
       groups.find((g) => g.toLowerCase() === rawCategory.trim().toLowerCase()) ??
       (hasDistVal ? 'Cardio' : 'Full body')
+    const slug =
+      clean
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48) || 'exercise'
+    let suffix = addedCustom.length
+    let candidateId = `imp-${slug}-${suffix}`
+    while (usedIds.has(candidateId)) {
+      suffix++
+      candidateId = `imp-${slug}-${suffix}`
+    }
+    usedIds.add(candidateId)
     const created: Exercise = {
-      id:
-        'imp-' +
-        clean
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .slice(0, 50) +
-        '-' +
-        addedCustom.length,
+      id: candidateId,
       name: clean,
       group: matchedGroup,
       equipment: hasWeightVal ? 'Barbell' : hasDistVal ? 'Cardio equipment' : 'Bodyweight',
@@ -407,6 +417,7 @@ export function parseWorkoutCsv(
     }
 
     let unit: Unit = defaultUnit
+    let distUnit: Unit = defaultUnit
     let rawWeight = ''
     if (weightKgIdx >= 0 && get(weightKgIdx)) {
       unit = 'kg'
@@ -421,15 +432,21 @@ export function parseWorkoutCsv(
       else if (u === 'lb' || u === 'lbs') unit = 'lb'
     }
 
-    const weightVal = rawWeight ? Math.max(0, Number(rawWeight) || 0) : 0
-    const repsVal = repsIdx >= 0 ? Math.max(0, Math.floor(Number(get(repsIdx)) || 0)) : 0
-    const rawDist =
-      distKmIdx >= 0 && get(distKmIdx)
-        ? get(distKmIdx)
-        : distMiIdx >= 0 && get(distMiIdx)
-          ? get(distMiIdx)
-          : get(distAnyIdx)
-    const distVal = rawDist ? Math.max(0, Number(rawDist) || 0) : 0
+    const weightVal = rawWeight ? Math.min(100000, Math.max(0, Number(rawWeight) || 0)) : 0
+    const repsVal =
+      repsIdx >= 0 ? Math.min(100000, Math.max(0, Math.floor(Number(get(repsIdx)) || 0))) : 0
+    let rawDist = ''
+    if (distKmIdx >= 0 && get(distKmIdx)) {
+      distUnit = 'kg'
+      rawDist = get(distKmIdx)
+    } else if (distMiIdx >= 0 && get(distMiIdx)) {
+      distUnit = 'lb'
+      rawDist = get(distMiIdx)
+    } else if (distAnyIdx >= 0) {
+      distUnit = unit
+      rawDist = get(distAnyIdx)
+    }
+    const distVal = rawDist ? Math.min(10000, Math.max(0, Number(rawDist) || 0)) : 0
     const secVal = secIdx >= 0 ? Math.min(86400, parseClockSeconds(get(secIdx))) : 0
 
     if (weightVal <= 0 && repsVal <= 0 && distVal <= 0 && secVal <= 0) {
@@ -461,44 +478,60 @@ export function parseWorkoutCsv(
       buckets.set(key, bucket)
     }
 
+    const supersetRaw = supersetIdx >= 0 ? get(supersetIdx).toUpperCase() : ''
+    const superset = /^[A-Z0-9_-]{1,16}$/.test(supersetRaw) ? supersetRaw : undefined
     let block = bucket.blocks.get(ex.id)
     if (!block) {
-      block = { exercise: ex.id, sets: [] }
+      block = { exercise: ex.id, sets: [], ...(superset ? { superset } : {}) }
       bucket.blocks.set(ex.id, block)
     }
 
-    const rpeRaw = rpeIdx >= 0 ? Number(get(rpeIdx)) : NaN
+    const rpeRaw = rpeIdx >= 0 && get(rpeIdx) ? Number(get(rpeIdx)) : NaN
     const rpe =
       Number.isFinite(rpeRaw) && rpeRaw >= 6 && rpeRaw <= 10
         ? Math.round(rpeRaw * 2) / 2
         : undefined
     const kind = setTypeIdx >= 0 ? mapSetKind(get(setTypeIdx)) : undefined
+    const restRaw = restIdx >= 0 && get(restIdx) ? Math.floor(Number(get(restIdx))) : NaN
+    const rest =
+      Number.isFinite(restRaw) && restRaw >= 0 && restRaw <= 3600
+        ? restRaw
+        : ex.method === 'Duration' || ex.method === 'Distance + time'
+          ? 0
+          : 60
+
+    const convertedDist =
+      ex.method === 'Distance + time'
+        ? Math.min(10000, round(convertDistance(distVal, distUnit, bucket.unit)))
+        : undefined
+    const convertedWeight =
+      ex.method === 'Weight & reps' ||
+      ex.method === 'Weighted bodyweight' ||
+      ex.method === 'Assisted bodyweight'
+        ? Math.min(100000, round(convert(weightVal, unit, bucket.unit)))
+        : 0
+
+    if (
+      (ex.method === 'Weight & reps' && (convertedWeight <= 0 || repsVal <= 0)) ||
+      (ex.method === 'Reps' && repsVal <= 0) ||
+      (ex.method === 'Duration' && secVal <= 0) ||
+      (ex.method === 'Distance + time' && (convertedDist ?? 0) <= 0 && secVal <= 0)
+    ) {
+      skippedRows++
+      continue
+    }
 
     const setLine: SetLine = {
-      weight:
-        ex.method === 'Weight & reps' ||
-        ex.method === 'Weighted bodyweight' ||
-        ex.method === 'Assisted bodyweight'
-          ? round(convert(weightVal, unit, bucket.unit))
-          : 0,
+      weight: convertedWeight,
       reps: ex.method === 'Duration' || ex.method === 'Distance + time' ? 0 : Math.max(1, repsVal),
-      seconds:
-        ex.method === 'Duration' || ex.method === 'Distance + time'
-          ? Math.max(ex.method === 'Duration' ? 1 : 0, secVal)
-          : 0,
-      rest: ex.method === 'Duration' || ex.method === 'Distance + time' ? 0 : 60,
+      seconds: ex.method === 'Duration' || ex.method === 'Distance + time' ? secVal : 0,
+      rest,
       done: true,
-      ...(ex.method === 'Distance + time'
-        ? { distance: round(convertDistance(distVal, unit, bucket.unit)) }
-        : {}),
+      ...(ex.method === 'Distance + time' ? { distance: convertedDist ?? 0 } : {}),
       ...(kind && kind !== 'working' ? { kind } : {}),
       ...(rpe !== undefined ? { rpe } : {}),
     }
 
-    if (ex.method === 'Weight & reps' && setLine.weight <= 0) {
-      skippedRows++
-      continue
-    }
     if (block.sets.length < 100) block.sets.push(setLine)
   }
 
@@ -553,6 +586,15 @@ function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number)
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
+function decodeXmlText(raw: string): string {
+  return raw
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+}
+
 export function parseGpxWorkout(
   xml: string,
   t: Training,
@@ -560,11 +602,11 @@ export function parseGpxWorkout(
   today = day(new Date()),
 ): ParsedImport {
   const trkpts: Array<{ lat: number; lon: number; ele?: number; time?: number }> = []
-  const pointRe = /<trkpt\b([^>]*)>([\s\S]*?)<\/trkpt>/gi
+  const pointRe = /<trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/trkpt>)/gi
   let match: RegExpExecArray | null
   while ((match = pointRe.exec(xml)) !== null) {
     const attrs = match[1]
-    const body = match[2]
+    const body = match[2] ?? ''
     const latM = attrs.match(/\blat\s*=\s*["']([^"']+)["']/i)
     const lonM = attrs.match(/\blon\s*=\s*["']([^"']+)["']/i)
     if (!latM || !lonM) continue
@@ -602,11 +644,13 @@ export function parseGpxWorkout(
   }
 
   const timed = trkpts.filter((p) => p.time !== undefined)
-  const started = timed.length ? timed[0].time! : Date.now() - 1800000
+  const fallbackEnd = +new Date(today + 'T12:00:00')
+  const estimatedSec = Math.max(60, Math.min(86400, Math.round(totalMeters / 2.5)))
+  const started = timed.length ? timed[0].time! : fallbackEnd - estimatedSec * 1000
   const ended =
     timed.length >= 2 && timed.at(-1)!.time! > started
       ? timed.at(-1)!.time!
-      : started + Math.max(60, Math.round(totalMeters / 2.5)) * 1000
+      : started + estimatedSec * 1000
   const durationSec = Math.max(1, Math.min(86400, Math.round((ended - started) / 1000)))
   const workoutDate = day(new Date(ended))
   if (!validDay(workoutDate) || workoutDate > today) {
@@ -614,9 +658,12 @@ export function parseGpxWorkout(
   }
 
   const nameMatch = xml.match(/<trk>[\s\S]*?<name>\s*([^<]+)\s*<\/name>/i)
-  const title = (nameMatch?.[1]?.trim() || 'Outdoor GPS session').slice(0, 100)
+  const title = (nameMatch?.[1] ? decodeXmlText(nameMatch[1].trim()) : 'Outdoor GPS session').slice(
+    0,
+    100,
+  )
   const distKm = totalMeters / 1000
-  const distUnit = round(convertDistance(distKm, 'kg', unit))
+  const distUnit = Math.min(10000, round(convertDistance(distKm, 'kg', unit)))
   const elevStr =
     elevGainMeters >= 1
       ? `Elevation gain: ${

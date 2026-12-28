@@ -566,8 +566,8 @@ function BodyHealthAnalytics({ ui }: { ui: UI }) {
   const [range, setRange] = useState(90)
   const [metric, setMetric] = useState<'weight' | 'waist' | 'sleep' | 'steps'>('weight')
   const trends = recoveryTrends(t, u, ui.today, range)
-  const [leftIdx, setLeftIdx] = useState(0)
-  const [rightIdx, setRightIdx] = useState(Math.max(0, trends.photos.length - 1))
+  const [leftDate, setLeftDate] = useState('')
+  const [rightDate, setRightDate] = useState('')
 
   const series =
     metric === 'weight'
@@ -588,8 +588,9 @@ function BodyHealthAnalytics({ ui }: { ui: UI }) {
           ? { points: trends.sleep, overlay: undefined, unit: 'h', label: 'Sleep' }
           : { points: trends.steps, overlay: undefined, unit: 'steps', label: 'Daily steps' }
 
-  const leftPhoto = trends.photos[Math.min(leftIdx, Math.max(0, trends.photos.length - 1))]
-  const rightPhoto = trends.photos[Math.min(rightIdx, Math.max(0, trends.photos.length - 1))]
+  const leftPhoto = trends.photos.find((p) => p.date === leftDate) ?? trends.photos[0]
+  const rightPhoto =
+    trends.photos.find((p) => p.date === rightDate) ?? trends.photos[trends.photos.length - 1]
 
   return (
     <div className="split training-split">
@@ -640,9 +641,9 @@ function BodyHealthAnalytics({ ui }: { ui: UI }) {
             <div className="dates">
               <label>
                 Earlier photo
-                <select value={leftIdx} onChange={(e) => setLeftIdx(Number(e.target.value))}>
-                  {trends.photos.map((p, i) => (
-                    <option key={p.date} value={i}>
+                <select value={leftPhoto?.date ?? ''} onChange={(e) => setLeftDate(e.target.value)}>
+                  {trends.photos.map((p) => (
+                    <option key={p.date} value={p.date}>
                       {p.date}
                       {p.mass ? ` · ${p.mass} ${u}` : ''}
                     </option>
@@ -651,9 +652,12 @@ function BodyHealthAnalytics({ ui }: { ui: UI }) {
               </label>
               <label>
                 Comparison photo
-                <select value={rightIdx} onChange={(e) => setRightIdx(Number(e.target.value))}>
-                  {trends.photos.map((p, i) => (
-                    <option key={p.date} value={i}>
+                <select
+                  value={rightPhoto?.date ?? ''}
+                  onChange={(e) => setRightDate(e.target.value)}
+                >
+                  {trends.photos.map((p) => (
+                    <option key={p.date} value={p.date}>
                       {p.date}
                       {p.mass ? ` · ${p.mass} ${u}` : ''}
                     </option>
@@ -722,8 +726,9 @@ export function Progress({
     const e = movement(t, ids.includes(id) ? id : ids[0]),
       options = measures(e)
     const key = metric && options.includes(metric) ? metric : options[0]
+    const excludeZero = key === 'load' || key === 'volume' || key === 'e1rm'
     const rows = timeline(t, e.id, u).filter(
-      (x) => !range || x.w.date >= shift(ui.today, 1 - range),
+      (x) => (!range || x.w.date >= shift(ui.today, 1 - range)) && (!excludeZero || x[key] > 0),
     )
     const pr = records(t, e.id, u)
     return (

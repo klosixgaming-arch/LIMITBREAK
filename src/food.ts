@@ -97,7 +97,22 @@ export async function lookupOpenFoodFacts(
     throw Error('Enter an 8 to 14 digit product barcode.')
   }
   const url = `https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=product_name,serving_size,nutriments`
-  const res = await fetchImpl(url, { headers: { Accept: 'application/json' } })
+  const controller = typeof AbortController === 'function' ? new AbortController() : undefined
+  const timer = controller ? setTimeout(() => controller.abort(), 10000) : undefined
+  let res: Response
+  try {
+    res = await fetchImpl(url, {
+      headers: { Accept: 'application/json' },
+      signal: controller?.signal,
+    })
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw Error('Open Food Facts request timed out. Try again.')
+    }
+    throw Error('Open Food Facts lookup failed. Check your connection.')
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
+  }
   if (!res.ok) throw Error('Open Food Facts lookup failed. Check your connection.')
   const data = (await res.json()) as {
     status?: number
@@ -111,12 +126,16 @@ export async function lookupOpenFoodFacts(
     throw Error('Product not found in Open Food Facts.')
   }
   const n = data.product.nutriments ?? {}
+  const parseNum = (raw: unknown): number | undefined => {
+    if (raw === undefined || raw === null || raw === '') return undefined
+    const v = Number(raw)
+    return Number.isFinite(v) && v >= 0 && v <= 1000000 ? Math.round(v * 100) / 100 : undefined
+  }
   const pick = (servingKey: string, hundredKey: string) => {
-    const sv = Number(n[servingKey])
-    if (Number.isFinite(sv) && sv >= 0) return { val: Math.round(sv * 100) / 100, perServing: true }
-    const hv = Number(n[hundredKey])
-    if (Number.isFinite(hv) && hv >= 0)
-      return { val: Math.round(hv * 100) / 100, perServing: false }
+    const sv = parseNum(n[servingKey])
+    if (sv !== undefined) return { val: sv, perServing: true }
+    const hv = parseNum(n[hundredKey])
+    if (hv !== undefined) return { val: hv, perServing: false }
     return undefined
   }
   const kcal = pick('energy-kcal_serving', 'energy-kcal_100g')

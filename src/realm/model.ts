@@ -219,7 +219,7 @@ export type Action =
     }
   | { op: 'guild'; guild?: import('../live.ts').Guild }
   | { op: 'rival'; score: Rival; remove?: boolean }
-  | { op: 'food'; value: FoodEntry }
+  | { op: 'food'; value: FoodEntry; saveToLibrary?: boolean }
   | { op: 'removeFood'; id: string }
   | { op: 'savedFood'; value: SavedFood }
   | { op: 'removeSavedFood'; id: string }
@@ -643,6 +643,25 @@ export function change(s: Save, cmd: RealmCommand, now: Date) {
       checkFood(x)
       check(x.date <= d, 'Select today or a past date.')
       r.foods = [x, ...(r.foods ?? []).filter((y) => y.id !== x.id)]
+      if (c.saveToLibrary) {
+        const libItem: SavedFood = {
+          id: uid(),
+          name: x.name.trim(),
+          kind: x.kind,
+          portion: x.portion.trim(),
+          notes: x.notes,
+          ...(x.kcal !== undefined ? { kcal: x.kcal } : {}),
+          ...(x.protein !== undefined ? { protein: x.protein } : {}),
+          ...(x.carbs !== undefined ? { carbs: x.carbs } : {}),
+          ...(x.fat !== undefined ? { fat: x.fat } : {}),
+        }
+        checkSavedFood(libItem)
+        const existing = (r.savedFoods ?? []).filter(
+          (y) => y.name.toLowerCase() !== libItem.name.toLowerCase(),
+        )
+        check(existing.length < 500, 'Saved food library limit reached.')
+        r.savedFoods = [libItem, ...existing]
+      }
       break
     }
     case 'removeFood':

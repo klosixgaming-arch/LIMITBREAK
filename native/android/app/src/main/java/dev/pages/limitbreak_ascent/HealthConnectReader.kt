@@ -58,7 +58,8 @@ class HealthConnectReader(private val context: Context) {
         zone: ZoneId = ZoneId.systemDefault(),
     ): Boolean {
         if (!hasWritePermission()) return false
-        if (endedMs <= startedMs) return false
+        if (id.isBlank() || startedMs <= 0L || endedMs <= startedMs) return false
+        if (endedMs - startedMs > 24L * 3_600_000L) return false
         val safeId = HealthConnectWindow.sanitizeExternalId(id)
         val startInstant = Instant.ofEpochMilli(startedMs)
         val endInstant = Instant.ofEpochMilli(endedMs)
@@ -139,6 +140,12 @@ class HealthConnectReader(private val context: Context) {
                     ),
                 )
                 for (record in response.records) {
+                    if (
+                        record.metadata.dataOrigin.packageName == context.packageName ||
+                        record.metadata.clientRecordId?.startsWith("limitbreak-") == true
+                    ) {
+                        continue
+                    }
                     val started = record.startTime.toEpochMilli()
                     val ended = record.endTime.toEpochMilli()
                     if (started < fromMs || ended > throughMs || ended <= started) continue

@@ -381,20 +381,27 @@ export function train(s: Save, cmd: TrainingCommand, now: Date) {
       importHealth(s, c.value, now)
       break
     case 'importExternal': {
-      check(Array.isArray(c.workouts) && c.workouts.length > 0 && c.workouts.length <= 500)
+      check(Array.isArray(c.workouts) && c.workouts.length > 0 && c.workouts.length <= 2000)
+      const idMap = new Map<string, string>()
       for (const ex of c.custom ?? []) {
         checkExercise(ex)
-        if (
-          ![...library, ...t.custom].some(
-            (x) => x.id === ex.id || x.name.toLowerCase() === ex.name.trim().toLowerCase(),
-          )
-        ) {
+        const existing = [...library, ...t.custom].find(
+          (x) => x.id === ex.id || x.name.toLowerCase() === ex.name.trim().toLowerCase(),
+        )
+        if (existing) {
+          idMap.set(ex.id, existing.id)
+        } else {
           t.custom.push({ ...ex, name: ex.name.trim() })
         }
       }
       for (const raw of c.workouts) {
+        const blocks = raw.blocks.map((b) => ({
+          ...b,
+          exercise: idMap.get(b.exercise) ?? b.exercise,
+        }))
         const w: Workout = {
           ...raw,
+          blocks,
           name: raw.name.trim(),
           origin: 'Imported',
           tx: '',
@@ -407,6 +414,8 @@ export function train(s: Save, cmd: TrainingCommand, now: Date) {
         check(
           validDay(w.date) &&
             w.date <= day(now) &&
+            w.ended >= w.started &&
+            w.duration <= Math.ceil((w.ended - w.started) / 1000) &&
             w.blocks.length > 0 &&
             w.blocks.every((b) => b.sets.every((x) => x.done)),
           'Invalid imported workout.',

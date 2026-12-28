@@ -89,6 +89,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingShareDone: (() -> Unit)? = null
     private var pendingHealthRequest: Pair<Set<String>, () -> Unit>? = null
     private var pendingHealthWriteDone: ((Boolean) -> Unit)? = null
+    private var pendingRestSchedule: Pair<Long, String>? = null
     private var askedNotificationPermission = false
 
     private val fileChooserLauncher =
@@ -169,8 +170,13 @@ class MainActivity : AppCompatActivity() {
         }
 
     private val notificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             externalFlowActive = false
+            val scheduled = pendingRestSchedule
+            pendingRestSchedule = null
+            if (granted && scheduled != null && scheduled.first > System.currentTimeMillis() + 500L) {
+                RestTimerNotifier.schedule(applicationContext, scheduled.first, scheduled.second)
+            }
         }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -562,6 +568,10 @@ class MainActivity : AppCompatActivity() {
             "health.available" -> replyOk(replyProxy, id, healthReader.isAvailable())
 
             "health.requestRead" -> {
+                if (pendingHealthRequest != null) {
+                    replyErr(replyProxy, id, "Another Health Connect permission dialog is open.")
+                    return
+                }
                 val scopes = jsonStringList(payload.optJSONArray("scopes"))
                 lifecycleScope.launch {
                     try {
@@ -604,6 +614,10 @@ class MainActivity : AppCompatActivity() {
             }
 
             "health.requestWrite" -> {
+                if (pendingHealthWriteDone != null) {
+                    replyErr(replyProxy, id, "Another Health Connect permission dialog is open.")
+                    return
+                }
                 lifecycleScope.launch {
                     try {
                         if (!healthReader.isAvailable()) {
@@ -672,6 +686,7 @@ class MainActivity : AppCompatActivity() {
                     !askedNotificationPermission
                 ) {
                     askedNotificationPermission = true
+                    pendingRestSchedule = endAtMs to title
                     externalFlowActive = true
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
@@ -680,6 +695,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             "restTimer.cancel" -> {
+                pendingRestSchedule = null
                 RestTimerNotifier.cancel(applicationContext)
                 replyOk(replyProxy, id, true)
             }

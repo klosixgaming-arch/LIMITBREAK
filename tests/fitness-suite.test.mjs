@@ -448,3 +448,105 @@ test('extended Android native fitness bridge routes wake lock, rest timer, widge
     globalThis.window = prevWin
   }
 })
+
+test('PR3 regression guards: CSV non-ASCII/re-import/distance units, self-closing GPX, OFF blank fields, atomic food+library and NaN boss', async () => {
+  const s = fresh()
+  // 1. Non-ASCII custom exercises + Distance (mi) converted cleanly + LIMITBREAK CSV superset/rest round-trip
+  const csv1 = [
+    'Date,Workout Name,Origin,Duration (s),Exercise Name,Muscle Group,Superset,Set Order,Set Type,Weight (kg),Reps,Distance (mi),Seconds,Rest (s),RPE,Workout Notes',
+    '2026-03-11,Mixed Day,Manual,1800,Жим гантелей,Chest,A,1,working,40,10,,0,90,8,Note',
+    '2026-03-11,Mixed Day,Manual,1800,懸垂,Back,A,1,working,20,8,,0,90,8.5,Note',
+    '2026-03-11,Mixed Day,Manual,1800,Track Run,Cardio,,1,working,,,3,1440,0,,Note',
+  ].join('\n')
+  const p1 = parseWorkoutCsv(csv1, s.training, 'kg', today)
+  assert.equal(p1.format, 'LIMITBREAK CSV')
+  assert.equal(p1.custom.length, 3)
+  assert.equal(new Set(p1.custom.map((e) => e.id)).size, 3)
+  assert.equal(p1.workouts[0].blocks[0].superset, 'A')
+  assert.equal(p1.workouts[0].blocks[0].sets[0].rest, 90)
+  // 3 miles converted into kg/km workout bucket -> ~4.83 km
+  const runBlock = p1.workouts[0].blocks.find((b) => b.sets[0].distance !== undefined)
+  assert.ok((runBlock?.sets[0].distance ?? 0) > 4.8 && (runBlock?.sets[0].distance ?? 0) < 4.9)
+
+  train(s, { op: 'importExternal', workouts: p1.workouts, custom: p1.custom }, now)
+
+  // Re-importing a second CSV referencing the same custom exercise by name with a different generated id remaps cleanly
+  const csv2 = [
+    'Date,Workout Name,Exercise Name,Set Order,Weight,Reps',
+    '2026-03-12,Next Day,Жим гантелей,1,45,8',
+  ].join('\n')
+  const p2 = parseWorkoutCsv(csv2, fresh().training, 'kg', today)
+  train(s, { op: 'importExternal', workouts: p2.workouts, custom: p2.custom }, now)
+  assert.equal(s.training.history.length, 2)
+  checkTraining(s.training)
+
+  // 2. Self-closing GPX <trkpt .../> without <time> anchors to today and decodes XML entities
+  const selfClosingGpx = `<?xml version="1.0"?><gpx><trk><name>Hills &amp; Trails</name><trkseg><trkpt lat="40.0" lon="-105.0"/><trkpt lat="40.01" lon="-105.0"/></trkseg></trk></gpx>`
+  const gpxRes = parseGpxWorkout(selfClosingGpx, s.training, 'kg', today)
+  assert.equal(gpxRes.workouts[0].name, 'Hills & Trails')
+  assert.equal(gpxRes.workouts[0].date, today)
+  train(s, { op: 'importExternal', workouts: gpxRes.workouts, custom: gpxRes.custom }, now)
+
+  // 3. Open Food Facts empty string / null serving values fall back to _100g instead of returning 0
+  const off = await lookupOpenFoodFacts('12345678', async () => ({
+    ok: true,
+    json: async () => ({
+      status: 1,
+      product: {
+        product_name: 'Greek Yogurt',
+        serving_size: '170 g',
+        nutriments: {
+          'energy-kcal_serving': '',
+          'energy-kcal_100g': 59,
+          proteins_serving: null,
+          proteins_100g: 10,
+          carbohydrates_100g: 3.6,
+          fat_100g: 0,
+        },
+      },
+    }),
+  }))
+  assert.equal(off.kcal, 59)
+  assert.equal(off.protein, 10)
+  assert.equal(off.fat, 0)
+  assert.equal(off.portion, '100 g')
+
+  // 4. Atomic op: 'food' with saveToLibrary commits both entry & library in one revision
+  const revBefore = s.realm.revision
+  realm(s, {
+    op: 'food',
+    saveToLibrary: true,
+    value: {
+      id: 'f-atomic-1',
+      name: 'Chicken Bowl',
+      kind: 'Food',
+      meal: 'Lunch',
+      date: today,
+      time: '12:30',
+      servings: 1,
+      portion: '1 bowl',
+      kcal: 550,
+      protein: 48,
+      notes: '',
+    },
+  })
+  assert.equal(s.realm.revision, revBefore + 1)
+  assert.equal(s.realm.foods?.length, 1)
+  assert.equal(s.realm.savedFoods?.length, 1)
+  assert.equal(s.realm.savedFoods?.[0].name, 'Chicken Bowl')
+
+  // 5. Weekly boss safely handles NaN / Infinity scores
+  const boss = weeklyBoss('2026-03-09', [
+    { id: 'u1', name: 'A', score: Number.NaN },
+    { id: 'u2', name: 'B', score: Number.POSITIVE_INFINITY },
+    { id: 'u3', name: 'C', score: 200 },
+  ])
+  assert.equal(boss.totalDamage, 200)
+  assert.equal(Number.isFinite(boss.remainingHp), true)
+  assert.equal(boss.mvp?.name, 'C')
+
+  // Full backup round-trip succeeds with everything combined
+  const rt = parseBackup(JSON.stringify({ version: 5, save: s }))
+  assert.equal(rt.training.history.length, 3)
+  assert.equal(rt.realm.savedFoods?.length, 1)
+})

@@ -111,10 +111,14 @@ function Editor({ ui, draft, finish }: { ui: UI; draft: Draft; finish: (date?: s
   const [lookupBusy, setLookupBusy] = useState(false)
   const [lookupMsg, setLookupMsg] = useState('')
   const [saveToLibrary, setSaveToLibrary] = useState(false)
+  const [nutritionOpen, setNutritionOpen] = useState(
+    nutrients.some((key) => item[key] !== undefined) || !!item.notes,
+  )
 
   function read(form: HTMLFormElement) {
     const data = new FormData(form)
     const str = (key: string) => String(data.get(key) ?? '').trim()
+    const rawServings = Number(str('servings'))
     const x: FoodEntry = {
       id: item.id,
       kind,
@@ -122,11 +126,17 @@ function Editor({ ui, draft, finish }: { ui: UI; draft: Draft; finish: (date?: s
       meal: str('meal') as FoodEntry['meal'],
       date: str('date'),
       time: str('time'),
-      servings: Number(str('servings')),
+      servings: Number.isFinite(rawServings) ? rawServings : 0,
       portion: str('portion'),
       notes: str('notes'),
     }
-    for (const key of nutrients) if (str(key)) x[key] = Number(str(key))
+    for (const key of nutrients) {
+      const raw = str(key)
+      if (raw) {
+        const n = Number(raw)
+        if (Number.isFinite(n)) x[key] = n
+      }
+    }
     return x
   }
 
@@ -147,6 +157,7 @@ function Editor({ ui, draft, finish }: { ui: UI; draft: Draft; finish: (date?: s
     setInput('name', p.name)
     setInput('portion', p.portion)
     for (const key of nutrients) setInput(key, p[key])
+    setNutritionOpen(true)
     setPreview(read(form))
   }
 
@@ -171,29 +182,12 @@ function Editor({ ui, draft, finish }: { ui: UI; draft: Draft; finish: (date?: s
     const ok = await ui.run({
       type: 'realm',
       revision,
-      action: value ? { op: 'food', value } : { op: 'removeFood', id: item.id },
+      action: value
+        ? { op: 'food', value, saveToLibrary: !edit && saveToLibrary }
+        : { op: 'removeFood', id: item.id },
     })
-    if (ok) {
-      if (value && saveToLibrary) {
-        const libItem: SavedFood = {
-          id: crypto.randomUUID(),
-          name: value.name,
-          kind: value.kind,
-          portion: value.portion,
-          notes: value.notes,
-          ...(value.kcal !== undefined ? { kcal: value.kcal } : {}),
-          ...(value.protein !== undefined ? { protein: value.protein } : {}),
-          ...(value.carbs !== undefined ? { carbs: value.carbs } : {}),
-          ...(value.fat !== undefined ? { fat: value.fat } : {}),
-        }
-        await ui.run({
-          type: 'realm',
-          revision: revision + 1,
-          action: { op: 'savedFood', value: libItem },
-        })
-      }
-      finish(value?.date)
-    } else setBusy(false)
+    if (ok) finish(value?.date)
+    else setBusy(false)
   }
 
   return (
@@ -305,7 +299,7 @@ function Editor({ ui, draft, finish }: { ui: UI; draft: Draft; finish: (date?: s
             placeholder="e.g. 1 bowl, 8 fl oz or 100 g"
           />
         </label>
-        <details open={nutrients.some((key) => item[key] !== undefined) || !!item.notes}>
+        <details open={nutritionOpen} onToggle={(e) => setNutritionOpen(e.currentTarget.open)}>
           <summary>Nutrition & notes (optional)</summary>
           <div className="stack">
             <p>Enter values for one serving. Leave unknown values blank.</p>
@@ -389,9 +383,12 @@ function TargetsDialog({ ui, close }: { ui: UI; close: () => void }) {
       ? String(metric ? existing.waterMl : Math.round(existing.waterMl / 29.5735))
       : '',
   )
-  const num = (v: string) => {
+  const [error, warn] = useState('')
+  const num = (v: string, max: number) => {
+    if (!v.trim()) return undefined
     const n = Number(v)
-    return v.trim() && Number.isFinite(n) && n > 0 ? n : undefined
+    if (!Number.isFinite(n) || n < 0 || n > max) return NaN
+    return n > 0 ? n : undefined
   }
   return (
     <Dialog title="Optional daily targets" close={close}>
@@ -433,16 +430,32 @@ function TargetsDialog({ ui, close }: { ui: UI; close: () => void }) {
             onChange={(e) => setWater(e.target.value)}
           />
         </label>
+        {error && (
+          <p className="loss" role="alert">
+            {error}
+          </p>
+        )}
         <button
           className="primary"
           onClick={async () => {
-            const wNum = num(water)
+            warn('')
+            const k = num(kcal, 100000)
+            const p = num(protein, 100000)
+            const c = num(carbs, 100000)
+            const f = num(fat, 100000)
+            const wNum = num(water, metric ? 50000 : 1690)
+            if ([k, p, c, f, wNum].some((x) => x !== undefined && Number.isNaN(x))) {
+              warn('Enter valid non-negative numbers within realistic daily limits.')
+              return
+            }
             const value: NutritionTargets = {
-              kcal: num(kcal),
-              protein: num(protein),
-              carbs: num(carbs),
-              fat: num(fat),
-              waterMl: wNum ? Math.round(metric ? wNum : wNum * 29.5735) : undefined,
+              kcal: k,
+              protein: p,
+              carbs: c,
+              fat: f,
+              waterMl: wNum
+                ? Math.min(50000, Math.round(metric ? wNum : wNum * 29.5735))
+                : undefined,
             }
             if (
               await ui.run({
@@ -452,6 +465,7 @@ function TargetsDialog({ ui, close }: { ui: UI; close: () => void }) {
               })
             )
               close()
+            else warn('Could not save daily targets. Try again.')
           }}
         >
           Save targets
@@ -467,8 +481,11 @@ function RecipeDialog({ ui, initial, close }: { ui: UI; initial?: SavedFood; clo
   const [portion, setPortion] = useState(initial?.portion ?? '1 serving')
   const [yieldServings, setYield] = useState(String(initial?.yieldServings ?? 1))
   const [isRecipe, setIsRecipe] = useState(!!initial?.ingredients?.length)
-  const [ingredients, setIngredients] = useState<RecipeIngredient[]>(
-    initial?.ingredients?.length ? initial.ingredients : [{ name: '', servings: 1 }],
+  type DraftIngredient = RecipeIngredient & { servingsText: string }
+  const [ingredients, setIngredients] = useState<DraftIngredient[]>(
+    initial?.ingredients?.length
+      ? initial.ingredients.map((x) => ({ ...x, servingsText: String(x.servings) }))
+      : [{ name: '', servings: 1, servingsText: '1' }],
   )
   const [macros, setMacros] = useState<Record<string, string>>({
     kcal: initial?.kcal !== undefined ? String(initial.kcal) : '',
@@ -478,11 +495,20 @@ function RecipeDialog({ ui, initial, close }: { ui: UI; initial?: SavedFood; clo
   })
   const [error, warn] = useState('')
 
+  const parsedIngredients = (list: DraftIngredient[]): RecipeIngredient[] =>
+    list
+      .map(({ servingsText, ...rest }) => {
+        const parsed = Number(servingsText)
+        return {
+          ...rest,
+          name: rest.name.trim(),
+          servings: Number.isFinite(parsed) && parsed >= 0.01 ? Math.min(1000, parsed) : 0,
+        }
+      })
+      .filter((ing) => ing.name && ing.servings >= 0.01)
+
   const computed = isRecipe
-    ? recipePerServing(
-        ingredients.filter((x) => x.name.trim()),
-        Number(yieldServings) || 1,
-      )
+    ? recipePerServing(parsedIngredients(ingredients), Number(yieldServings) || 1)
     : undefined
 
   async function save() {
@@ -499,14 +525,12 @@ function RecipeDialog({ ui, initial, close }: { ui: UI; initial?: SavedFood; clo
       portion: portion.trim(),
     }
     if (isRecipe) {
-      const validIngs = ingredients
-        .map((ing) => ({ ...ing, name: ing.name.trim() }))
-        .filter((ing) => ing.name)
+      const validIngs = parsedIngredients(ingredients)
       if (!validIngs.length) {
-        warn('Add at least one named ingredient.')
+        warn('Add at least one named ingredient with a valid serving count.')
         return
       }
-      base.yieldServings = Math.max(0.01, Number(yieldServings) || 1)
+      base.yieldServings = Math.max(0.01, Math.min(1000, Number(yieldServings) || 1))
       base.ingredients = validIngs
     } else {
       for (const k of nutrients) {
@@ -604,19 +628,27 @@ function RecipeDialog({ ui, initial, close }: { ui: UI; initial?: SavedFood; clo
                   <input
                     type="number"
                     min="0.01"
-                    step="0.25"
+                    step="any"
+                    inputMode="decimal"
                     placeholder="Servings"
                     aria-label={'Ingredient ' + (idx + 1) + ' servings'}
-                    value={ing.servings}
-                    onChange={(e) =>
+                    value={ing.servingsText}
+                    onChange={(e) => {
+                      const text = e.target.value
+                      const parsed = Number(text)
                       setIngredients(
                         ingredients.map((x, k) =>
                           k === idx
-                            ? { ...x, servings: Math.max(0.01, Number(e.target.value) || 1) }
+                            ? {
+                                ...x,
+                                servingsText: text,
+                                servings:
+                                  Number.isFinite(parsed) && parsed > 0 ? parsed : x.servings,
+                              }
                             : x,
                         ),
                       )
-                    }
+                    }}
                   />
                 </div>
                 <div className="dates">
@@ -649,7 +681,9 @@ function RecipeDialog({ ui, initial, close }: { ui: UI; initial?: SavedFood; clo
             <button
               type="button"
               className="secondary"
-              onClick={() => setIngredients([...ingredients, { name: '', servings: 1 }])}
+              onClick={() =>
+                setIngredients([...ingredients, { name: '', servings: 1, servingsText: '1' }])
+              }
             >
               <Plus size={16} /> Add ingredient
             </button>
@@ -704,6 +738,7 @@ export function FoodLog(ui: UI) {
   const [query, search] = useState('')
   const [limit, more] = useState(30)
   const [draft, set] = useState<Draft>()
+  const [waterBusy, setWaterBusy] = useState(false)
   const [editingTargets, setEditingTargets] = useState(false)
   const [recipeModal, setRecipeModal] = useState<{ open: boolean; item?: SavedFood }>({
     open: false,
@@ -743,12 +778,18 @@ export function FoodLog(ui: UI) {
     set({ item, edit, revision: realm.revision })
   }
   async function bumpWater(deltaMl: number) {
-    const next = Math.max(0, Math.min(50000, waterMl + deltaMl))
-    await ui.run({
-      type: 'realm',
-      revision: realm.revision,
-      action: { op: 'water', date, totalMl: next },
-    })
+    if (waterBusy) return
+    setWaterBusy(true)
+    try {
+      const next = Math.max(0, Math.min(50000, waterMl + deltaMl))
+      await ui.run({
+        type: 'realm',
+        revision: realm.revision,
+        action: { op: 'water', date, totalMl: next },
+      })
+    } finally {
+      setWaterBusy(false)
+    }
   }
   async function exportFoodCsv() {
     const file = new File([foodToCsv(items)], `LIMITBREAK-food-${today}.csv`, {
@@ -1022,7 +1063,7 @@ export function FoodLog(ui: UI) {
                 <button
                   className="secondary"
                   aria-label="Subtract water"
-                  disabled={waterMl <= 0}
+                  disabled={waterBusy || waterMl <= 0}
                   onClick={() => void bumpWater(-waterStep)}
                 >
                   -{metric ? '250 ml' : '8 oz'}
@@ -1030,6 +1071,7 @@ export function FoodLog(ui: UI) {
                 <button
                   className="secondary"
                   aria-label="Add one cup of water"
+                  disabled={waterBusy}
                   onClick={() => void bumpWater(waterStep)}
                 >
                   +{metric ? '250 ml' : '8 oz'}
@@ -1037,6 +1079,7 @@ export function FoodLog(ui: UI) {
                 <button
                   className="secondary"
                   aria-label="Add bottle of water"
+                  disabled={waterBusy}
                   onClick={() => void bumpWater(waterStep * 2)}
                 >
                   +{metric ? '500 ml' : '16 oz'}
