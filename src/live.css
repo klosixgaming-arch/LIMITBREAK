@@ -1,0 +1,187 @@
+.live,
+.live .stack,
+.live .grow,
+.live .split,
+.live > .stack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.live .rivals,
+.live.rivals {
+  grid-template-columns: minmax(0, 1fr);
+}
+.live .panel {
+  width: 100%;
+}
+.live .versus-tabs {
+  display: flex;
+  gap: 3px;
+  background: #101217;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.live .versus-tabs button {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 3px;
+  background: none;
+  font-size: 14px;
+  color: var(--muted);
+  border-radius: 8px;
+  min-height: 44px;
+}
+.live .versus-tabs [aria-pressed='true'] {
+  background: linear-gradient(120deg, #463827, #2f2922);
+  box-shadow: inset 0 0 0 1px #e3b96860;
+  color: var(--gold);
+}
+.live .arena,
+.live .live-intro {
+  background:
+    radial-gradient(ellipse at 98% 0, #88633555, transparent 70%),
+    repeating-linear-gradient(128deg, transparent 0 24px, #e3b96806 25px 26px),
+    linear-gradient(140deg, #282724, #181b22);
+  border-color: #e3b96866;
+}
+.live .arena h2 {
+  font: 700 clamp(28px, 6vw, 40px) var(--heading);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.live .arena progress {
+  width: 100%;
+  height: 7px;
+  border-radius: 10px;
+  overflow: hidden;
+  accent-color: var(--gold);
+  border: none;
+  background: #383433;
+}
+.live progress::-webkit-progress-bar {
+  background: #383433;
+}
+.live progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #a98045, #f5d48f);
+  border-radius: 10px;
+}
+.live .arena small,
+.live h3,
+.manual summary,
+.guild-invite summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.live .arena .online {
+  color: #7ddfb5;
+}
+.live .arena .between {
+  flex-wrap: wrap;
+}
+.live .arena .eyebrow {
+  font-size: 13px;
+}
+.live .consent {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.live .consent input {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  accent-color: var(--gold);
+  margin: 1px;
+}
+.live .rival-standings select {
+  width: 48%;
+  font-size: 16px;
+}
+.live .rival-standings h2 {
+  font-size: 20px;
+}
+.live .score-row {
+  padding: 12px 8px;
+}
+.live .score-row .grow small {
+  display: block;
+  font-weight: 400;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.live .score-row b {
+  font-size: 21px;
+}
+.live .score-row strong {
+  min-width: 24px;
+}
+.live .score-row b,
+.live .score-row strong {
+  flex-shrink: 0;
+}
+.manual summary,
+.guild-invite summary {
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--gold);
+  font-weight: 650;
+}
+.manual summary:after,
+.guild-invite summary:after {
+  content: '+';
+  margin-left: auto;
+  font-size: 20px;
+}
+.manual[open] summary:after,
+.guild-invite[open] summary:after {
+  content: '−';
+}
+.manual {
+  margin-top: 20px;
+}
+.guild-invite[open] summary {
+  margin-bottom: 12px;
+}
+.live .duel-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  color: var(--muted);
+  gap: 8px;
+}
+.live .duel-result b {
+  font: 700 36px var(--heading);
+  color: var(--gold);
+}
+.live .match {
+  border-left: 3px solid var(--gold);
+}
+.live svg,
+.manual summary svg {
+  flex: none;
+}
+@media (min-width: 800px) {
+  .live .rivals,
+  .live.rivals {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 370px) {
+  .live .versus-tabs button {
+    font-size: 13px;
+  }
+  .live .panel {
+    padding: 12px;
+  }
+  .live .rival-standings h2 {
+    font-size: 17px;
+  }
+  .live .score-row b {
+    font-size: 18px;
+  }
+}

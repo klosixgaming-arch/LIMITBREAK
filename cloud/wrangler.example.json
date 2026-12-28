@@ -1,0 +1,17 @@
+{
+  "name": "limitbreak-dev",
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "database_id": "YOUR_D1_DATABASE_ID",
+      "database_name": "limitbreak-dev",
+      "binding": "DB"
+    }
+  ],
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "main": "worker.mjs",
+  "observability": {
+    "enabled": false
+  }
+}

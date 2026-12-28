@@ -1,0 +1,96 @@
+.wash-link,
+.wash-top,
+.wash-action,
+.wash-terms,
+.wash .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.wash-link {
+  width: 100%;
+  border: 1px solid #59d5a143;
+  background: linear-gradient(105deg, #1d302c, var(--panel));
+  border-radius: 13px;
+  padding: 14px 16px;
+  margin: 10px 0 15px;
+}
+.wash,
+.wash-link {
+  --tint: #73dbac;
+}
+.wash .panel,
+.wash .note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wash {
+  max-width: 680px;
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wash-link svg,
+.wash-link small,
+.wash .eyebrow,
+.wash-action[aria-pressed='true'],
+.wash-top > svg {
+  color: #73dbac;
+}
+.wash .wash-hero {
+  background: radial-gradient(ellipse at 2% 0%, #20503e88, transparent 65%), var(--panel);
+  border-color: #59d5a153;
+}
+.wash-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.wash-days b {
+  margin: 6px auto 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #111318;
+  color: var(--muted);
+}
+.wash-days b.filled {
+  background: #73dbac21;
+  color: #73dbac;
+  border: 1px solid #73dbac70;
+}
+.wash-row {
+  padding: 9px 0 0;
+  border-top: 1px solid var(--line);
+}
+.wash-action {
+  background: transparent;
+  padding: 4px;
+  flex: 1;
+  min-height: 54px;
+}
+.wash-action small {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.wash-terms {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--gold);
+  padding: 6px;
+  background: transparent;
+}
+.wash-terms svg,
+.wash-action svg {
+  flex: none;
+}
+.wash .between {
+  flex-wrap: wrap;
+}
+.wash .textbtn {
+  justify-self: start;
+}

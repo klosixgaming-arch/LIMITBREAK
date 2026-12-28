@@ -1,0 +1,71 @@
+.backup-link,
+.backup-point {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 0;
+  text-align: left;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.backup-link {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid #e3b96835;
+}
+.backup-link svg,
+.backup-point svg,
+.backup-hero .flex {
+  color: var(--gold);
+}
+.backup-link small,
+.backup-point small {
+  margin-top: 3px;
+  font-size: 12px;
+}
+.backup-point {
+  border-top: 1px solid var(--line);
+}
+.backup-hero,
+.backup-card,
+.backup-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: #11131873;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.backup-hero {
+  background:
+    linear-gradient(120deg, #111318fa, #111318d4),
+    url('/ascent.webp') 70% center/cover;
+  border-color: #e3b96855;
+}
+.backup-hero h3 {
+  font: 700 27px/1.08 var(--heading);
+  text-transform: uppercase;
+}
+.backup-hero p {
+  color: #e0e4ea;
+}
+.backup-preview b {
+  display: block;
+  margin-top: 6px;
+}
+.backup-preview > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.backup-card .file {
+  margin: 0;
+}
+.backup-card .stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+main.shell > .backup-link {
+  margin-top: 18px;
+}

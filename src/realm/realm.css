@@ -1,0 +1,337 @@
+.realm {
+  --accent: var(--gold);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.realm.Sanctuary {
+  --accent: #c6acff;
+}
+.realm.Treasury {
+  --accent: #55dfc4;
+}
+.realm.Hearth {
+  --accent: #ffa4c0;
+}
+.realm .stack,
+.realm .panel,
+.realm.stack {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.realm-head {
+  background:
+    linear-gradient(95deg, #0c1018 0%, #10141cda 43%, #0d111527 90%),
+    url('/citadel.webp') 72% 45% / cover;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 20px;
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  min-height: 204px;
+  padding: 26px 5%;
+  overflow: hidden;
+}
+.Sanctuary .realm-head {
+  background-image:
+    linear-gradient(90deg, #120f1cfa, #1e163898 65%, #190f230d), url('/library.webp');
+}
+.Treasury .realm-head {
+  background-image:
+    linear-gradient(90deg, #101b1dfe, #0c302bd0 48%, #12413830), url('/ascent.webp');
+}
+.Hearth .realm-head {
+  background-image:
+    linear-gradient(90deg, #1c101bfa, #2e1426aa 60%, #27071920), url('/citadel.webp');
+}
+.realm-head.year {
+  background-image:
+    linear-gradient(90deg, #100f12fa, #141319aa 60%, transparent), url('/ascent.webp');
+}
+.realm-head h1 {
+  font-size: clamp(36px, 6vw, 56px);
+}
+.realm-head .eyebrow {
+  color: var(--accent);
+}
+.realm-head p {
+  max-width: 65%;
+  color: var(--ink);
+  text-shadow: 0 2px 5px #000;
+  font-size: 14px;
+}
+.realm .entry {
+  overflow-wrap: anywhere;
+}
+.realm .between > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.realm .choices button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.realm .booktabs {
+  justify-content: flex-start;
+  gap: 24px;
+}
+.realm .booktabs button {
+  font-size: 15px;
+}
+.realm .booktabs button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.realm .stack a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+.realm .metric,
+.metric {
+  text-transform: capitalize;
+}
+.realm .dates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.realm .stat b {
+  font-size: clamp(20px, 3.8vw, 28px);
+}
+.realm .panel h2 {
+  font-size: 25px;
+}
+.realm audio,
+dialog audio {
+  width: 100%;
+}
+.realm details[open] > summary,
+dialog details[open] > summary {
+  margin-bottom: 12px;
+}
+.realm-photo {
+  display: block;
+  max-height: 380px;
+  width: 100%;
+  object-fit: contain;
+  background: #101318;
+  border-radius: 12px;
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 15px;
+}
+.ratings,
+.gateways {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.ratings button,
+.gateways button {
+  background: #1c2029;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  min-height: 46px;
+}
+.ratings button[aria-pressed='true'] {
+  background: #ba98ff26;
+  border-color: #ba98ff;
+  color: #ddcbff;
+}
+.gateways {
+  display: flex;
+  margin: 0;
+  gap: 9px;
+}
+.gateways button {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  padding: 15px 6px;
+  font-weight: 600;
+}
+.gateways button svg {
+  width: 20px;
+  height: 20px;
+}
+.portals {
+  margin: 0 0 20px;
+  gap: 10px;
+}
+.latest {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 13px 16px;
+  gap: 14px;
+  border: 1px solid #e3b96849;
+  background: linear-gradient(115deg, #2e2820, #191e27);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.latest div {
+  min-width: 0;
+}
+.latest small {
+  margin-top: 3px;
+}
+.unearned {
+  filter: grayscale(1);
+  background: #191e27;
+  border-color: #ffffff0d;
+  color: #a6afbf;
+}
+.medallion {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 3px double #cf9f53;
+  color: #ffdd94;
+  border-radius: 50%;
+  background: linear-gradient(125deg, #6e4a23, #352318 55%, #624528);
+  box-shadow:
+    inset 0 0 0 3px #241b14,
+    0 0 12px #d6933030;
+  display: inline-grid;
+  place-items: center;
+}
+.player {
+  display: block;
+  position: relative;
+  border-radius: 50%;
+}
+.frame .player {
+  width: 100%;
+}
+.player.Laurel {
+  box-shadow:
+    0 0 0 3px #f6dd8d,
+    0 0 0 5px #6c4e24,
+    0 0 30px #ffb94885;
+}
+.player.Crimson {
+  box-shadow:
+    0 0 0 4px #c25262,
+    0 0 26px #cb4752bb;
+}
+.player .medallion {
+  position: absolute;
+  right: -8px;
+  bottom: 10px;
+  transform: scale(0.67);
+  transform-origin: right bottom;
+}
+.player .portrait.outfit {
+  background-image: url('/outfits.webp');
+}
+.Sapphire {
+  --gold: #97caff;
+  --panel: #172334;
+  background: #0d1621;
+  min-height: 100vh;
+}
+.Jade {
+  --gold: #70e2b8;
+  --panel: #132821;
+  background: #0c1917;
+  min-height: 100vh;
+}
+.Sapphire .panel,
+.Jade .panel {
+  background: var(--panel);
+}
+.Sapphire .primary,
+.Jade .primary {
+  background: var(--gold);
+  color: #111318;
+}
+.breathe {
+  width: min(68%, 205px);
+  aspect-ratio: 1;
+  margin: 25px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border: 1px solid #ba98ff86;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b78afc40, #bc95fa0c);
+  box-shadow:
+    0 0 0 12px #ba98ff0b,
+    0 0 0 22px #ba98ff09;
+}
+.breathe.live {
+  animation: breathe 8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.87);
+  }
+  50% {
+    transform: scale(1.06);
+    border-color: #efdbff;
+    box-shadow: 0 0 28px #ba98ff69;
+  }
+}
+@keyframes flourish {
+  0% {
+    transform: scale(0.4) rotate(-24deg);
+  }
+  60% {
+    transform: scale(1.25) rotate(8deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.toast.trophy-up img,
+.level-up img,
+.latest .medallion {
+  animation: flourish 0.6s ease-out;
+}
+.toast {
+  pointer-events: none;
+}
+button.toast {
+  pointer-events: auto;
+}
+@media (max-width: 640px) {
+  .gateways {
+    gap: 6px;
+  }
+  .gateways button {
+    font-size: clamp(10px, 2.95vw, 14px);
+    flex-direction: column;
+    padding: 10px 1px;
+    min-height: 68px;
+  }
+  .realm .booktabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .realm .booktabs button {
+    font-size: 13px;
+  }
+  .realm-head {
+    min-height: 178px;
+  }
+  .realm-head p {
+    max-width: 80%;
+  }
+  .realm .panel h2 {
+    font-size: 22px;
+  }
+  .realm .between {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breathe.live,
+  .toast.trophy-up img,
+  .latest .medallion,
+  .level-up img {
+    animation: none;
+  }
+}

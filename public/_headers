@@ -1,0 +1,9 @@
+/android/LIMITBREAK.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="LIMITBREAK.apk"
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=0, must-revalidate
+
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=300

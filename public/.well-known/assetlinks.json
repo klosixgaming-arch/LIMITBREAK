@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "sha256_cert_fingerprints": [
+        "9E:F3:58:6E:AC:A0:77:7C:68:EC:B1:C9:E8:BB:64:A9:9E:4A:70:38:7B:7C:BB:CA:19:6C:5D:C4:08:16:0A:99"
+      ],
+      "namespace": "android_app",
+      "package_name": "dev.pages.limitbreak_ascent"
+    }
+  }
+]

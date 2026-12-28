@@ -1,0 +1,128 @@
+.routine-link,
+.ritual-row,
+.duty-row,
+.rituals .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.routine-link {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  margin: 12px 0;
+  background: linear-gradient(110deg, #332e23, var(--panel));
+  border: 1px solid #e3b96850;
+}
+.routine-link svg,
+.ritual-row svg,
+.rituals .eyebrow,
+.five-hero strong {
+  color: var(--gold);
+  flex: none;
+}
+.routine-link.faith {
+  background: linear-gradient(110deg, #29253c, var(--panel));
+  border-color: #ba98ff4f;
+}
+.routine-link.faith svg {
+  color: #cfb8ff;
+}
+.routine-link small,
+.ritual-row small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.rituals {
+  max-width: 680px;
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+  --tint: var(--gold);
+}
+.rituals .textbtn {
+  justify-self: start;
+}
+.rituals .panel,
+.ritual-row,
+.duty-row,
+.ritual-row .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rituals .panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rituals .faith-hero,
+.rituals .five-hero {
+  background:
+    linear-gradient(105deg, #151820f9, #161820ba),
+    url('/ascent.webp') center/cover;
+  border-color: #e3b9685c;
+}
+.rituals .faith-hero {
+  background:
+    linear-gradient(100deg, #211c34f7, #1b182bbd),
+    url('/citadel.webp') center/cover;
+  border-color: #ba98ff60;
+}
+.faith-hero .eyebrow {
+  color: #d0b7ff;
+}
+.ritual-row {
+  width: 100%;
+  min-height: 50px;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  padding: 11px 0 0;
+}
+.ritual-row[aria-pressed='true'],
+.ritual-row[aria-pressed='true'] svg {
+  color: #73dbac;
+}
+.duty-row {
+  border-top: 1px solid var(--line);
+}
+.duty-row .ritual-row {
+  border: 0;
+  padding: 10px 0;
+}
+.duty-row .icon {
+  flex: none;
+}
+.five-marks {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.five-marks span {
+  background: #111318bf;
+  color: var(--muted);
+  border: 1px solid #ffffff23;
+  border-radius: 9px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.five-marks .met {
+  color: #241904;
+  border-color: #ffe6b5;
+  background: linear-gradient(120deg, #ffe3a4, var(--gold));
+}
+.routine-suggestions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.routine-suggestions button {
+  border: 1px solid #e3b96840;
+  background: #11131866;
+  color: var(--gold);
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-height: 44px;
+}

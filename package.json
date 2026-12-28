@@ -1,0 +1,46 @@
+{
+  "name": "limitbreak",
+  "private": true,
+  "version": "0.7.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:webkit": "node tests/webkit.mjs",
+    "format": "prettier --write src tests scripts/*.mjs server vite.config.mjs index.html tsconfig.json",
+    "test:phase2": "node tests/phase2.mjs",
+    "test:phone": "node tests/phone.mjs webkit && node tests/phone.mjs chrome",
+    "test:live": "node tests/live.mjs",
+    "test:all": "npm run build && npm test && npm run test:browser && npm run test:webkit && npm run test:phase2 && npm run test:phase3 && npm run test:phase4 && npm run test:release && npm run test:live",
+    "test:phase3": "node tests/phase3.mjs",
+    "test:phase4": "node tests/phase4.mjs",
+    "test:release": "node tests/release.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@wllama/wllama": "2.3.7",
+    "hash-wasm": "4.12.0",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.96.0",
+    "nostr-tools": "^2.27.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "optionalDependencies": {
+    "@node-llama-cpp/win-x64": "^3.22.5",
+    "node-llama-cpp": "^3.22.5"
+  }
+}

@@ -1,0 +1,237 @@
+.hall-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr));
+  gap: 14px;
+  margin: 0 0 22px;
+}
+.hall-links .training-link {
+  min-width: 0;
+  margin: 0;
+}
+.hall-links .training-link small {
+  max-width: 80%;
+}
+.library-link.training-link {
+  background:
+    linear-gradient(90deg, #111722fb, #161d2acc 48%, #11131820 87%, #11131890),
+    url('/library.webp') 65% 53% / cover;
+}
+.library-link .training-emblem {
+  border-color: #70b4ff3a;
+  background: #70b4ff16;
+  color: #70b4ff;
+}
+.library-link .reading-clock {
+  font: inherit;
+  text-transform: none;
+}
+.library-banner.training-banner {
+  background:
+    linear-gradient(90deg, #0c1118ec 0%, #0c111899 38%, transparent 72%),
+    url('/library.webp') 62% 55% / cover;
+  border-color: #70b4ff49;
+}
+.library .eyebrow,
+.azure,
+.quiz-face .eyebrow {
+  color: #8ac4ff;
+}
+.library .bar span {
+  background: linear-gradient(90deg, #4078b9, #8ac4ff);
+}
+.library h2 {
+  overflow-wrap: anywhere;
+}
+.library .between > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.library .between > button {
+  flex-shrink: 0;
+}
+.library .between > select {
+  width: auto;
+  max-width: 48%;
+}
+.library .finder {
+  min-width: 0;
+}
+.library .booktabs button {
+  font-size: clamp(12px, 3.2vw, 15px);
+}
+.library .running {
+  border-color: #70b4ff70;
+  background: linear-gradient(105deg, #1f2f42, #191f28);
+}
+.reading-clock {
+  font: 700 30px var(--heading);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.folio {
+  width: 75px;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 3px 7px 7px 3px;
+  flex: none;
+  box-shadow: 0 6px 15px #0005;
+  align-self: center;
+}
+.bound {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-left: 5px;
+  color: #f3d08c;
+  background:
+    linear-gradient(90deg, #0007, transparent 7%, #0007 9%, transparent 12%, #ffffff08 30%, #0002),
+    var(--cloth, #1d395a);
+  border: 1px solid #e3b96856;
+}
+.bound:before {
+  content: '';
+  position: absolute;
+  inset: 7% 9% 7% 16%;
+  border: 1px solid #e3b96875;
+}
+.bound b {
+  font:
+    600 26px Georgia,
+    serif;
+}
+.tone1 {
+  --cloth: #56313a;
+}
+.tone2 {
+  --cloth: #204643;
+}
+.tone3 {
+  --cloth: #42365a;
+}
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 304px), 1fr));
+  gap: 12px;
+}
+.book-cell,
+.book-face {
+  display: flex;
+  gap: 16px;
+  text-align: left;
+  align-items: center;
+}
+.book-cell {
+  padding: 14px;
+  background: #12161d;
+  border: 1px solid #ffffff10;
+  border-radius: 12px;
+  justify-content: flex-start;
+}
+.book-cell .grow,
+.book-face .grow,
+.inscription {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.book-cell small:first-child {
+  color: #8ac4ff;
+}
+.book-cell .bar {
+  height: 5px;
+}
+.book-face .folio {
+  width: clamp(78px, 22vw, 130px);
+}
+.book-face h2 {
+  display: block;
+  line-height: 1.08;
+}
+.inscription {
+  width: 100%;
+  text-align: left;
+  justify-content: stretch;
+  border-top: 1px solid #ffffff1a;
+  padding: 14px 0;
+}
+.inscription strong {
+  font-size: 16px;
+}
+.empty-shelf,
+.quiz-face {
+  border-radius: 14px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 28px 15px;
+  background: #10151d;
+}
+.empty-shelf svg {
+  color: #70b4ff;
+}
+.empty-shelf p {
+  max-width: 420px;
+}
+.quiz-face h3,
+.quiz-face p {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.time-chart {
+  height: 9px;
+  display: flex;
+  border-radius: 8px;
+  background: #111318;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.time-chart i:first-child {
+  background: #70b4ff;
+}
+.time-chart i:last-child {
+  background: var(--gold);
+}
+@media (max-width: 480px) {
+  .hall-links {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .library-banner.training-banner {
+    background-position: 68% center;
+  }
+  .library-banner h1 {
+    font-size: 36px;
+  }
+  .library .between {
+    gap: 7px;
+  }
+  .library .between > button {
+    flex-shrink: 1;
+  }
+  .book-cell {
+    gap: 11px;
+    padding: 10px;
+  }
+  .book-cell .folio {
+    width: 60px;
+  }
+  .library .running button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .library h2 {
+    font-size: 22px;
+  }
+  .library .dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .library .dates > button {
+    padding: 10px 5px;
+    font-size: 13px;
+  }
+}

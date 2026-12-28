@@ -1,0 +1,716 @@
+1
+00:00:00,000 --> 00:00:03,792
+LIMITBREAK. From Level 1 to your first reward
+
+2
+00:00:03,792 --> 00:00:10,500
+Install on iPhone. In Safari, open the private app link. Tap Share, then Add to Home Screen.
+
+3
+00:00:10,500 --> 00:00:18,500
+Launch the app. Turn on Open as Web App and tap Add. Open the new icon online before importing or creating a save.
+
+4
+00:00:18,500 --> 00:00:24,167
+Start on Home. Tap Create character to make this Level 1 profile your own.
+
+5
+00:00:24,167 --> 00:00:28,125
+Pick a name you’ll recognize on your character sheet.
+
+6
+00:00:28,125 --> 00:00:31,708
+Choose a portrait or upload a photo.
+
+7
+00:00:31,708 --> 00:00:34,292
+Continue to set your goals.
+
+8
+00:00:34,292 --> 00:00:38,583
+Choose a primary goal and the attributes you want to track. Start with Build strength.
+
+9
+00:00:38,583 --> 00:00:43,208
+Choose units, then write a starting point you can revisit later.
+
+10
+00:00:43,208 --> 00:00:48,542
+You can change these choices later in Profile and Skills.
+
+11
+00:00:48,542 --> 00:00:55,208
+On Balanced, a missed required task can cost 10 XP daily or 25 weekly. Casual has no XP loss.
+
+12
+00:00:55,208 --> 00:00:59,833
+Choose Balanced for this example. Leave health and family activities optional.
+
+13
+00:00:59,833 --> 00:01:05,167
+The gold bar tracks your character. Earn 120 XP to reach Level 2.
+
+14
+00:01:05,167 --> 00:01:08,792
+Open Skills to see what each activity develops.
+
+15
+00:01:08,792 --> 00:01:12,750
+Tap Physical to see the skills inside this attribute.
+
+16
+00:01:12,750 --> 00:01:19,167
+A workout can split skill XP between Strength and Endurance. Your character gets the award once.
+
+17
+00:01:19,167 --> 00:01:22,875
+Return to Home for your daily objectives and tracking tools.
+
+18
+00:01:22,875 --> 00:01:28,875
+Use a checkmark after you finish an activity. Here we log a completed focus session.
+
+19
+00:01:28,875 --> 00:01:33,583
+A focus session earns 30 XP and 6 coins. Every 5 positive XP earns one Limit Coin.
+
+20
+00:01:33,583 --> 00:01:38,208
+Made a mistake? Open XP history to find the exact award.
+
+21
+00:01:38,208 --> 00:01:42,500
+Undo only an incorrect log. Review the linked changes first.
+
+22
+00:01:42,500 --> 00:01:47,500
+Confirm to reverse the XP and coins. The ledger keeps a record.
+
+23
+00:01:47,500 --> 00:01:50,208
+Quests & habits. Make a weekly plan
+
+24
+00:01:50,208 --> 00:01:54,167
+Use Quests to turn a goal into repeatable actions.
+
+25
+00:01:54,167 --> 00:01:58,792
+Start with a habit you can complete on a busy day.
+
+26
+00:01:58,792 --> 00:02:03,417
+Name the habit and choose a routine. Our example is to plan tomorrow’s top three priorities.
+
+27
+00:02:03,417 --> 00:02:08,417
+Choose the routine and active days. Leave recovery days off the schedule.
+
+28
+00:02:08,417 --> 00:02:14,083
+Required work can cost XP after the grace period. Check the terms before accepting.
+
+29
+00:02:14,083 --> 00:02:19,417
+We’ll keep this one optional. Accept it to add it to your schedule.
+
+30
+00:02:19,417 --> 00:02:23,208
+Use the Habits filter to find a recurring routine.
+
+31
+00:02:23,208 --> 00:02:27,833
+Open the habit to check its next occurrence and available actions.
+
+32
+00:02:27,833 --> 00:02:32,542
+Complete a habit only after doing it. Future occurrences follow your schedule.
+
+33
+00:02:32,542 --> 00:02:36,167
+Close the habit. Tap New quest to track a specific objective.
+
+34
+00:02:36,167 --> 00:02:41,833
+Link the reading activity so the quest and reading log share one base award.
+
+35
+00:02:41,833 --> 00:02:47,833
+Set a separate 5 XP bonus, then accept. We’ll log the reading in the library.
+
+36
+00:02:47,833 --> 00:02:51,458
+Check Calendar for days with too many commitments.
+
+37
+00:02:51,458 --> 00:02:56,958
+Move a task before it becomes overdue, or excuse an eligible commitment when plans change.
+
+38
+00:02:56,958 --> 00:03:00,917
+For a distraction-free work block, open the focus timer.
+
+39
+00:03:00,917 --> 00:03:06,917
+Set the minutes and tap Start focus when you’re ready. We’ll leave this one unstarted.
+
+40
+00:03:06,917 --> 00:03:11,917
+For a shorter promise, try New commitment. Pick an activity and deadline.
+
+41
+00:03:11,917 --> 00:03:16,542
+Read the maximum loss and grace period before accepting required work.
+
+42
+00:03:16,542 --> 00:03:21,167
+Open the commitment by tapping its title. The checkmark logs completion.
+
+43
+00:03:21,167 --> 00:03:27,500
+Reschedule work you can move. If it no longer makes sense, excuse it without a penalty.
+
+44
+00:03:27,500 --> 00:03:30,208
+AI & projects. Build your demo
+
+45
+00:03:30,208 --> 00:03:34,833
+The AI tab turns a rough idea into an editable project.
+
+46
+00:03:34,833 --> 00:03:41,833
+On Wi-Fi, tap Download AI once. Keep the app open until it says On-device AI ready.
+
+47
+00:03:41,833 --> 00:03:46,458
+If Safari blocks the download, open Model details & file import.
+
+48
+00:03:46,458 --> 00:03:52,125
+Download the linked model to Files, then import it here. We’ll use that option.
+
+49
+00:03:52,125 --> 00:03:58,125
+Once installed, AI runs right on your phone. Your prompts stay there, even with the PC off.
+
+50
+00:03:58,125 --> 00:04:04,125
+Describe what you want to finish. A playable demo is clearer than “make a game.”
+
+51
+00:04:04,125 --> 00:04:08,083
+Tap Plan my goal to answer a follow-up question.
+
+52
+00:04:08,083 --> 00:04:13,083
+Describe what success looks like and set your actual hours per week.
+
+53
+00:04:13,083 --> 00:04:17,708
+Allow local processing, then generate a draft. Nothing is active yet.
+
+54
+00:04:17,708 --> 00:04:21,708
+Keep the app open while it writes the plan. We’ve shortened the wait here.
+
+55
+00:04:21,708 --> 00:04:27,708
+Look at the next action, workload and suggested deadline. Treat every estimate as a draft.
+
+56
+00:04:27,708 --> 00:04:33,042
+Rename the project. You can also ask for a revision before activating it.
+
+57
+00:04:33,042 --> 00:04:37,000
+Replace generic milestones with specific outcomes you can test.
+
+58
+00:04:37,000 --> 00:04:42,667
+Approve only the plan you want. Approval creates a project and awards no XP.
+
+59
+00:04:42,667 --> 00:04:46,625
+Open the project in Quests to see its checklist.
+
+60
+00:04:46,625 --> 00:04:51,542
+Scroll down to Objectives. You can edit the project or work through the next available step.
+
+61
+00:04:51,542 --> 00:04:57,208
+When you finish a subtask, check it off. The next dependent step becomes available.
+
+62
+00:04:57,208 --> 00:05:02,875
+Notice the unlocked second step. You can edit objectives or inspect Progress history below.
+
+63
+00:05:02,875 --> 00:05:07,875
+Use Map to see how the milestones connect to your main goal.
+
+64
+00:05:07,875 --> 00:05:14,208
+Each flag is a milestone. Use the dates to pick one next step for the week.
+
+65
+00:05:14,208 --> 00:05:16,917
+Training Hall. Track a workout
+
+66
+00:05:16,917 --> 00:05:22,250
+Open Training Hall from Home. Use it for sets, timers and personal records.
+
+67
+00:05:22,250 --> 00:05:27,250
+For an unplanned workout, start in Exercises. Use Planner for saved routines.
+
+68
+00:05:27,250 --> 00:05:32,250
+Search by movement or muscle group. Pick the variation you actually performed.
+
+69
+00:05:32,250 --> 00:05:37,583
+Add Bench press to begin a session. The numbers here are example logs.
+
+70
+00:05:37,583 --> 00:05:43,167
+Enter weight, reps and rest. Tap the checkmark only after completing the set.
+
+71
+00:05:43,167 --> 00:05:49,167
+Checking a set starts the rest countdown. Pause the session if you need a break.
+
+72
+00:05:49,167 --> 00:05:53,792
+Resume when ready. When rest is over, return to your sets. Changes save locally.
+
+73
+00:05:53,792 --> 00:05:58,792
+Add another set. Adjust the copied values to match your actual performance.
+
+74
+00:05:58,792 --> 00:06:06,167
+Here the second set is six reps at 40 kg. Check it off to include it in the log.
+
+75
+00:06:06,167 --> 00:06:10,458
+Finish the workout when you’re done. Only completed sets count.
+
+76
+00:06:10,458 --> 00:06:15,042
+Review the session, then save it to record the workout and its XP.
+
+77
+00:06:15,042 --> 00:06:20,125
+You earned 60 XP. The First Forge trophy unlocks the Ranger outfit.
+
+78
+00:06:20,125 --> 00:06:26,792
+Volume is weight times reps, added across sets. Here, 40 × (8 + 6) gives 560 kg.
+
+79
+00:06:26,792 --> 00:06:32,458
+Use Edit workout to correct a set. Repeat starts another session using this workout.
+
+80
+00:06:32,458 --> 00:06:36,417
+Open Progress to see personal records and exercise history.
+
+81
+00:06:36,417 --> 00:06:41,750
+Select a metric and date range. Each dot is a session. Tap it to see the exact result.
+
+82
+00:06:41,750 --> 00:06:44,958
+Build a repeatable routine in Planner.
+
+83
+00:06:44,958 --> 00:06:49,583
+A template holds the exercises and sets for one training day.
+
+84
+00:06:49,583 --> 00:06:53,875
+Choose an exercise from the library or create your own.
+
+85
+00:06:53,875 --> 00:06:58,500
+Save your template. You can reuse it across multiple training weeks.
+
+86
+00:06:58,500 --> 00:07:03,125
+A program schedules your templates and can become a Main quest.
+
+87
+00:07:03,125 --> 00:07:07,750
+Pick training days, assign templates and enable the Main quest option.
+
+88
+00:07:07,750 --> 00:07:13,417
+Save the program. If plans change, pause or reschedule it without losing exercise XP.
+
+89
+00:07:13,417 --> 00:07:18,417
+Use the calendar to plan around rest days. Recovery logs are optional.
+
+90
+00:07:18,417 --> 00:07:21,125
+Royal Library. Read and remember
+
+91
+00:07:21,125 --> 00:07:25,750
+Open Royal Library from Home to track reading and study separately.
+
+92
+00:07:25,750 --> 00:07:30,375
+Set a yearly reading challenge you can adjust as you go.
+
+93
+00:07:30,375 --> 00:07:34,167
+Six books this year gives us a simple goal to follow.
+
+94
+00:07:34,167 --> 00:07:38,792
+Add a print book or audiobook. You can enter details manually.
+
+95
+00:07:38,792 --> 00:07:44,458
+For print, enter the total pages and your current page. Audiobooks use minutes instead.
+
+96
+00:07:44,458 --> 00:07:48,417
+Save the book to open its own reading history.
+
+97
+00:07:48,417 --> 00:07:53,417
+Start a timer while reading, or log a session you already finished.
+
+98
+00:07:53,417 --> 00:08:00,417
+Enter the page you reached. Starting at 10 and ending at 32 gives you 22 pages read.
+
+99
+00:08:00,417 --> 00:08:07,083
+Save 20 minutes to earn the 25 XP reading award. The linked quest uses this same log.
+
+100
+00:08:07,083 --> 00:08:12,083
+That 30 XP is 25 for reading plus the 5-point quest bonus. The app saved page 32.
+
+101
+00:08:12,083 --> 00:08:17,083
+Save a highlight, favorite quote or note while the idea is fresh.
+
+102
+00:08:17,083 --> 00:08:22,083
+Choose an entry type. Add the passage you want to find later.
+
+103
+00:08:22,083 --> 00:08:27,417
+Save it to the Notebook. Use Finish book only after you really finish.
+
+104
+00:08:27,417 --> 00:08:31,708
+Switch to Study to track a subject and practice recall.
+
+105
+00:08:31,708 --> 00:08:37,042
+Tap New subject. Enter a name, link a skill and set a goal in minutes. We chose Astronomy.
+
+106
+00:08:37,042 --> 00:08:42,042
+Log the time you spend studying this subject separately from book time.
+
+107
+00:08:42,042 --> 00:08:47,708
+Ten minutes of study earns the first time award. Watch the subject progress change.
+
+108
+00:08:47,708 --> 00:08:51,667
+Turn one idea from your notes into a flashcard.
+
+109
+00:08:51,667 --> 00:08:57,333
+Put the question on the front and a short, checkable answer on the back.
+
+110
+00:08:57,333 --> 00:09:01,625
+Open the due cards and try to answer from memory.
+
+111
+00:09:01,625 --> 00:09:04,917
+Say your answer before revealing it.
+
+112
+00:09:04,917 --> 00:09:10,250
+Grade yourself honestly. The app uses your choice to schedule the next review.
+
+113
+00:09:10,250 --> 00:09:15,250
+Use Stats to compare reading and study time over the selected period.
+
+114
+00:09:15,250 --> 00:09:21,250
+Study and reading time are separate. Cards recalled shows how often you chose Got it.
+
+115
+00:09:21,250 --> 00:09:26,583
+Return to Quests and tap History to check whether the linked reading quest is complete.
+
+116
+00:09:26,583 --> 00:09:32,917
+The activity earned its normal XP once. The five extra points came from the quest bonus.
+
+117
+00:09:32,917 --> 00:09:35,625
+Sanctuary. Check in with yourself
+
+118
+00:09:35,625 --> 00:09:40,958
+In Sanctuary, record how you feel or take a quiet moment to reflect.
+
+119
+00:09:40,958 --> 00:09:47,292
+Start a daily check-in. A difficult day earns the same participation XP as a good one.
+
+120
+00:09:47,292 --> 00:09:53,083
+Choose mood, energy and stress from low to high. Use your own experience as the reference.
+
+121
+00:09:53,083 --> 00:09:57,708
+Save today’s check-in. Return on later days to see a trend.
+
+122
+00:09:57,708 --> 00:10:03,375
+For a longer reflection, open Journal. Protect sensitive entries with a passphrase in Settings.
+
+123
+00:10:03,375 --> 00:10:07,667
+Try one concrete observation. What helped you follow through today?
+
+124
+00:10:07,667 --> 00:10:12,667
+Save the journal entry. This earns a separate 15 XP and takes our character past Level 1.
+
+125
+00:10:12,667 --> 00:10:17,292
+Begin breathing starts a guided pause. Stop whenever you need to.
+
+126
+00:10:17,292 --> 00:10:22,083
+Check-ins, breathing, meditation and reflection share one daily credit.
+
+127
+00:10:22,083 --> 00:10:24,792
+Treasury. Review your budget
+
+128
+00:10:24,792 --> 00:10:30,458
+Use Treasury to plan a month and record progress. Nothing connects to a bank.
+
+129
+00:10:30,458 --> 00:10:35,792
+Add one category per month. Edit it later to update the amount spent.
+
+130
+00:10:35,792 --> 00:10:41,125
+Enter actual spending and your planned limit. Only a constructive review earns XP.
+
+131
+00:10:41,125 --> 00:10:46,792
+With $60 planned and $35 spent, $25 remains. A balance change alone never affects XP.
+
+132
+00:10:46,792 --> 00:10:51,417
+Use Debt, Savings or Net worth for a history of balances.
+
+133
+00:10:51,417 --> 00:10:56,750
+For debt, enter the original amount and what remains. Keep the title consistent.
+
+134
+00:10:56,750 --> 00:11:03,083
+Use New snapshot when a balance changes. Editing the old entry would replace that data point.
+
+135
+00:11:03,083 --> 00:11:05,792
+Hearth. Plan time together
+
+136
+00:11:05,792 --> 00:11:10,083
+Plan time together in Hearth. Choose Marriage, Fatherhood or Family.
+
+137
+00:11:10,083 --> 00:11:14,708
+Each group has its own plans, important dates, memories and ideas.
+
+138
+00:11:14,708 --> 00:11:20,708
+Open Planner for offline ideas. Install AI to describe a budget and interests in your own words.
+
+139
+00:11:20,708 --> 00:11:26,708
+Nearby search is optional. It shares a rounded location. Verify prices and hours before traveling.
+
+140
+00:11:26,708 --> 00:11:32,375
+Save an idea to your bucket list, or choose Calendar for a specific date.
+
+141
+00:11:32,375 --> 00:11:36,333
+Review the title and notes, then save your idea.
+
+142
+00:11:36,333 --> 00:11:39,542
+Find the saved idea under Records.
+
+143
+00:11:39,542 --> 00:11:43,833
+After the activity, reopen the plan to record what happened.
+
+144
+00:11:43,833 --> 00:11:47,792
+Turn it into a memory only after the experience.
+
+145
+00:11:47,792 --> 00:11:54,208
+Add a note and optional photo before saving. Keep children’s identifying details out of these records.
+
+146
+00:11:54,208 --> 00:12:00,208
+Find saved memories in Records. Photos also appear in Album. Your family’s experience is never scored.
+
+147
+00:12:00,208 --> 00:12:02,917
+Rewards & reviews. Spend your coins
+
+148
+00:12:02,917 --> 00:12:08,250
+Limit Coins are separate from XP. Open Rewards to create a personal treat.
+
+149
+00:12:08,250 --> 00:12:13,583
+Choose an optional extra, like a new sketchbook. Keep essentials outside the shop.
+
+150
+00:12:13,583 --> 00:12:18,208
+Give the reward a coin price. A real-world budget is optional.
+
+151
+00:12:18,208 --> 00:12:23,542
+Redeem only when you want to spend the coins. Check your balance above.
+
+152
+00:12:23,542 --> 00:12:28,167
+Confirm to record your decision. LIMITBREAK never buys anything for you.
+
+153
+00:12:28,167 --> 00:12:33,167
+The balance dropped from 34 coins to 24. You’re still Level 2 with the same XP.
+
+154
+00:12:33,167 --> 00:12:36,792
+Open Inventory for your trophies and earned cosmetics.
+
+155
+00:12:36,792 --> 00:12:42,792
+Equip Ranger, unlocked by the first workout. Tap an equipped item again to remove it.
+
+156
+00:12:42,792 --> 00:12:48,125
+Add the Laurel frame from First Ascent. Permanent unlocks survive later XP losses.
+
+157
+00:12:48,125 --> 00:12:53,125
+Preview your character here. You can also equip a title, emblem or theme.
+
+158
+00:12:53,125 --> 00:12:57,417
+Chronicle shows your week, month, season, year or lifetime at a glance.
+
+159
+00:12:57,417 --> 00:13:03,750
+Choose Week and a date for your weekly review. Season reviews cover a rolling 90 days.
+
+160
+00:13:03,750 --> 00:13:08,375
+Search the timeline to find a purchase, activity or level change.
+
+161
+00:13:08,375 --> 00:13:14,042
+This entry records the redemption. Use the coin icon for the full transaction ledger.
+
+162
+00:13:14,042 --> 00:13:16,750
+Settings & saves. Protect your progress
+
+163
+00:13:16,750 --> 00:13:22,083
+Julius earned 170 XP. After the first 120 XP, the other 50 carried into Level 2.
+
+164
+00:13:22,083 --> 00:13:27,750
+Use Profile to revisit goals, change your portrait or check lifetime and current XP.
+
+165
+00:13:27,750 --> 00:13:32,750
+Scroll down to compare lifetime earnings with current XP. Penalties never erase earned trophies.
+
+166
+00:13:32,750 --> 00:13:36,708
+Open Settings for difficulty, planned rest, accessibility and backups.
+
+167
+00:13:36,708 --> 00:13:40,667
+Check offline access after launching the installed app online.
+
+168
+00:13:40,667 --> 00:13:46,667
+Wait for the offline worker to become active. If needed, close the app and reopen it online.
+
+169
+00:13:46,667 --> 00:13:52,000
+Set a currency label, achievement alerts and optional sound. Save these settings separately.
+
+170
+00:13:52,000 --> 00:13:59,708
+Use a short audio file for your own cue. Keep trophy coin bonuses at zero or set a future bonus.
+
+171
+00:13:59,708 --> 00:14:06,375
+For a break, choose From and Through. Add the dates before the deadline or grace period expires.
+
+172
+00:14:06,375 --> 00:14:12,375
+Tap Save settings to keep those dates. You can also reduce motion or disable haptics.
+
+173
+00:14:12,375 --> 00:14:17,000
+Before storing sensitive information, return to Privacy & data in Settings.
+
+174
+00:14:17,000 --> 00:14:21,625
+Choose passphrase protection to encrypt your local save and future exports.
+
+175
+00:14:21,625 --> 00:14:29,125
+Choose a unique passphrase and repeat it. Keep it safe. There’s no password recovery.
+
+176
+00:14:29,125 --> 00:14:34,125
+Use Encrypt and lock before exporting private information. Unprotected exports are readable.
+
+177
+00:14:34,125 --> 00:14:40,625
+Restore replaces the destination save. Export it first. Devices do not automatically sync.
+
+178
+00:14:40,625 --> 00:14:47,625
+Each day, choose one task and log it once. Each week, open Chronicle to decide what to change.
+
+179
+00:14:47,625 --> 00:14:53,125
+Your next move. Choose one thing you can finish today. Make it your first quest.
+

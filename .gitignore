@@ -1,0 +1,36 @@
+node_modules
+dist
+test-results
+*.log
+
+models/
+.env*
+native/android/.gradle/
+native/android/**/build/
+native/android/build/
+native/android/local.properties
+*.jks
+*.keystore
+*.p12
+*.dpapi
+
+# Private runtime state, credentials, and player exports
+.wrangler/
+.dev.vars*
+cloud/wrangler.json
+*.pem
+*.pfx
+*.key
+*.db
+*.db-*
+*.sqlite*
+*.sql.gz
+LIMITBREAK-*.json
+*.gguf
+
+# Local builds, previews, and tutorial renders
+.gradle/
+__pycache__/
+*.pyc
+*.mp4
+sites/

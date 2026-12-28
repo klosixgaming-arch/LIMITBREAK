@@ -1,0 +1,32 @@
+11:async()=>{
+ await go('Quests')
+ await tap('New commitment','For a shorter promise, try New commitment. Pick an activity and deadline.')
+ await l('Activity',dialog).selectOption('plan')
+ await dialog.getByLabel('Make this commitment required').check()
+ await tap('Accept commitment','Read the maximum loss and grace period before accepting required work.')
+ await hide()
+ await tap(p.locator('.activity .line').filter({hasText:'Plan tomorrow'}).first(),'Open the commitment by tapping its title. The checkmark logs completion.')
+ await tap('Excuse without penalty','Reschedule work you can move. If it no longer makes sense, excuse it without a penalty.')
+},
+12:async()=>{
+ await go('Quests')
+ await item('Release Buck Savage Demo').click()
+ await tap(b(/^Create Concept/i,dialog),'When you finish a subtask, check it off. The next dependent step becomes available.')
+ await show(b(/^Develop Game/i,dialog),'Notice the unlocked second step. You can edit objectives or inspect Progress history below.')
+ await close()
+ await click('Map')
+ await show(t('Testing and Debugging'),'Each flag is a milestone. Use the dates to pick one next step for the week.')
+},
+13:async()=>{
+ await p.locator('button.training-link').first().click()
+ await click('Progress')
+ await show(p.locator('svg[role=img]').first(),'Here’s the first data point. More sessions let you compare performance over time.')
+},
+14:async()=>{
+ await p.locator('.library-link').first().click()
+ await click('Stats')
+ await show(t('Cards recalled'),'Study and reading time are separate. Cards recalled shows how often you chose Got it.')
+ await go('Quests')
+ await tap('History','Open quest History after a linked session to confirm which objective it completed.')
+ await show(item('Read the next chapter'),'The activity earned its normal XP once. The five extra points came from the quest bonus.')
+},

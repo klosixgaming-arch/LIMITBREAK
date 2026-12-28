@@ -1,0 +1,54 @@
+.cloud-link {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #22252e, #191c23);
+  border: 1px solid #e3b96844;
+  font-weight: 650;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+main.shell > .cloud-link {
+  margin-top: 14px;
+}
+.cloud-link svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.cloud-link small {
+  display: block;
+  font-weight: 450;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.cloud-stack {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.cloud-key {
+  font: 600 17px/1.65 monospace;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+label.cloud-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+label.cloud-check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--gold);
+}

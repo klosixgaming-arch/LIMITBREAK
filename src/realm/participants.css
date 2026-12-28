@@ -1,0 +1,96 @@
+.kin {
+  border: 1px solid #ff99b833;
+  background: linear-gradient(145deg, #38253077, #191e2777);
+  padding: 14px;
+  border-radius: 16px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.kin h3,
+.kin-names,
+.kin-add,
+.kin-list button,
+.kin-add button,
+.kin-people button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kin .between {
+  flex-wrap: wrap;
+}
+.kin h3 svg,
+.kin-names,
+.kin-names svg,
+.kin-people svg {
+  color: #ffa4c0;
+  flex-shrink: 0;
+}
+.kin-list,
+.kin-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
+  gap: 8px;
+}
+.kin-list button,
+.kin-people button {
+  border-radius: 12px;
+  border: 1px solid #ffffff1c;
+  padding: 10px;
+  text-align: left;
+  background: #11131891;
+  min-height: 52px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 650;
+}
+.kin-list button[aria-pressed='true'] {
+  border-color: #fa8cab;
+  color: #ffb3cb;
+  background: #fa8cab1c;
+}
+.kin-initial {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #ffffff0c;
+  color: #ffa4c0;
+  border-radius: 50%;
+  text-transform: uppercase;
+}
+.kin-list [aria-pressed='true'] .kin-initial {
+  background: #ffa4c0;
+  color: #111318;
+}
+.kin-list small,
+.kin-people small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+}
+.kin-add input {
+  min-width: 0;
+  flex: 1;
+}
+.kin-add button {
+  padding: 0 12px;
+  min-height: 46px;
+}
+.kin-names {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-align: left;
+}
+.kin-people {
+  max-height: 290px;
+  overflow: auto;
+}
+.kin-list {
+  max-height: 232px;
+  overflow: auto;
+}

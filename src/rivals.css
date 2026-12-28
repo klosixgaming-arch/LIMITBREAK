@@ -1,0 +1,74 @@
+.rival-link {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 12px 0 16px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #312a20, #1c2029);
+  border: 1px solid #e3b96842;
+  text-align: left;
+}
+.rival-link svg,
+.rival-link small {
+  color: var(--gold);
+}
+.rivals,
+.rivals > .stack {
+  align-items: start;
+}
+.rivals > .stack {
+  align-content: start;
+}
+.rivals .stack {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.rival-standings {
+  background: radial-gradient(ellipse at 0 0, #e3b96814, transparent 65%), var(--panel);
+}
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 650;
+  padding-left: 9px;
+  font-size: 15px;
+}
+.score-row strong {
+  min-width: 2em;
+  color: var(--muted);
+}
+.score-row b {
+  font: 700 24px var(--heading);
+}
+.my-score {
+  background: #e3b96812;
+  border: 1px solid #e3b96856;
+  border-radius: 10px;
+  color: var(--gold);
+}
+.score-row:first-child strong {
+  color: var(--gold);
+}
+.score-space {
+  width: 44px;
+}
+@media (max-width: 360px) {
+  .rival-link {
+    gap: 6px;
+    padding: 9px;
+  }
+  .rival-link small {
+    font-size: 12px;
+  }
+  .score-row {
+    gap: 5px;
+    padding-left: 6px;
+  }
+  .score-row b {
+    font-size: 20px;
+  }
+}

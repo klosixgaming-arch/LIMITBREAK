@@ -1,0 +1,321 @@
+.header-inner .tools .icon {
+  margin-right: 0;
+}
+.tools .icon.help-link {
+  margin: 0;
+  color: var(--muted);
+}
+.tools .icon.help-link:hover {
+  color: var(--gold);
+}
+.tools:has(.help-link) {
+  gap: 6px;
+}
+.guide-profile {
+  text-align: left;
+  color: var(--gold);
+}
+.guide-profile span {
+  color: var(--ink);
+}
+@media (max-width: 920px) {
+  .tools .divider {
+    display: none;
+  }
+  .tools:has(.help-link) {
+    gap: 0;
+  }
+  .tools .wallet {
+    min-width: 44px;
+    margin-right: 6px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .wallet .coin {
+    flex: none;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 22px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .tools .wallet {
+    gap: 4px;
+    font-size: 13px;
+    margin-right: 1px;
+  }
+}
+dialog.journey-welcome {
+  --panel: #171b24;
+  margin: auto;
+  width: min(440px, 93vw);
+  border: 1px solid #d9af686b;
+  border-radius: 22px;
+  background: var(--panel);
+  max-height: 92dvh;
+  text-align: center;
+}
+.journey-welcome .sheet {
+  padding: 0;
+}
+.journey-welcome .sheethead {
+  position: relative;
+  padding: 0 12px 54px;
+  justify-content: center;
+  align-items: flex-end;
+  height: clamp(198px, 32dvh, 282px);
+  background:
+    linear-gradient(180deg, #0b10142e, transparent 26%, #12151bbc 60%, var(--panel)),
+    url('/citadel.webp') 60% 32% / cover;
+}
+.journey-welcome .sheethead .icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  background: #0e101bc4;
+  color: white;
+}
+.journey-welcome h2 {
+  display: block;
+  max-width: 9.8em;
+  font-size: clamp(33px, 9.6vw, 44px);
+  text-wrap: balance;
+  text-shadow: 0 3px 16px #000;
+  line-height: 1.02;
+}
+.journey-intro {
+  position: relative;
+  z-index: 3;
+  margin-top: -40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 clamp(18px, 5vw, 34px) 21px;
+  gap: 10px;
+}
+.journey-intro:before {
+  content: '';
+  position: absolute;
+  top: 40px;
+  left: 7%;
+  width: 86%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e3b968aa 35%, #e3b968aa 65%, transparent);
+  z-index: -1;
+}
+.journey-portrait {
+  width: 80px;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: #0e1118;
+  box-shadow:
+    0 0 0 5px #191a20,
+    0 0 22px #f8d1772e;
+  animation: enter 0.6s ease;
+}
+.journey-intro h3 {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  max-width: 100%;
+  margin-top: 3px;
+}
+.journey-intro .eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.35px;
+}
+.journey-intro p {
+  color: #c4cad5;
+  margin: 4px 0 10px;
+  text-wrap: pretty;
+}
+.journey-intro small {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.journey-intro small svg {
+  vertical-align: -3px;
+  color: var(--gold);
+}
+.guide-search {
+  position: relative;
+  margin-bottom: 14px;
+}
+.guide-search svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.guide-search input[type='search'] {
+  padding-left: 40px;
+  width: 100%;
+}
+.guide-start button,
+.guide-hero {
+  background:
+    linear-gradient(95deg, #0b1019fa, #1013188f 55%, #171a2390),
+    url('/ascent.webp') center/cover;
+  padding: 19px;
+  border: 1px solid #e3b96855;
+  border-radius: 14px;
+  width: 100%;
+  text-align: left;
+}
+.guide-start button {
+  justify-content: space-between;
+}
+.guide-start strong {
+  font-size: 30px;
+  margin-top: 10px;
+}
+.guide-start small,
+.guide-hero small {
+  color: #e1e5ed;
+  margin-top: 3px;
+}
+.guide-label {
+  min-height: 48px;
+  margin-top: 8px;
+}
+.guide-label .textbtn {
+  font-size: 13px;
+}
+.guide-row {
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.guide-row small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.guide-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e3b96810;
+  color: var(--gold);
+}
+.guide-row > svg {
+  color: var(--muted);
+}
+.guide-row:hover {
+  color: var(--gold);
+}
+.guide-hero {
+  --scene: url('/citadel.webp');
+  background:
+    linear-gradient(90deg, #080c13f5, #0d121ad9 40%, #0f11194a),
+    linear-gradient(0deg, #111318aa, transparent),
+    var(--scene) 65% 48% / cover;
+  text-shadow: 0 2px 8px black;
+}
+.guide-hero.guide-library {
+  --scene: url('/library.webp');
+}
+.guide-hero.guide-ascent {
+  --scene: url('/ascent.webp');
+}
+.guide-hero.guide-training {
+  --scene: url('/training.webp');
+}
+.guide-hero h3 {
+  font: 700 30px/1.1 var(--heading);
+  text-transform: uppercase;
+  margin: 12px 0 5px;
+  text-wrap: balance;
+}
+.guide-steps {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  counter-reset: instruction;
+}
+.guide-steps li {
+  position: relative;
+  counter-increment: instruction;
+  color: #dde2eb;
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 13px 1px 13px 40px;
+}
+.guide-steps li + li {
+  border-top: 1px solid var(--line);
+}
+.guide-steps li:before {
+  content: counter(instruction);
+  position: absolute;
+  top: 13px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 13px;
+  background: #e3b9680a;
+  border: 1px solid #e3b96866;
+  border-radius: 50%;
+}
+.tour-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+.tour-progress {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 14px;
+}
+.tour-progress i {
+  flex: 1;
+  height: 3px;
+  border-radius: 4px;
+  background: #ffffff18;
+}
+.tour-progress i.lit {
+  background: var(--gold);
+}
+.tour-level {
+  margin: 14px 0 0;
+}
+.tour-level .bar {
+  margin-top: 7px;
+}
+.journey-lesson .textbtn {
+  margin-top: 6px;
+}
+@media (max-height: 690px) {
+  .journey-welcome .sheethead {
+    height: 180px;
+  }
+  .journey-intro {
+    gap: 6px;
+  }
+  .journey-intro p {
+    margin: 0 0 6px;
+  }
+  .guide-hero {
+    padding: 13px;
+  }
+  .guide-steps li {
+    padding-block: 10px;
+  }
+}
