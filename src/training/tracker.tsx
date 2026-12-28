@@ -881,10 +881,12 @@ function Clocks({ s, save }: { s: Session; save: (mutate: (prev: Session) => Ses
   useEffect(() => {
     if (s.restEnd && !s.pausedAt && left === 0 && alertedRef.current !== s.restEnd) {
       alertedRef.current = s.restEnd
-      playRestChime()
-      triggerHaptic('complete')
+      if (now - s.restEnd < 5000) {
+        playRestChime()
+        triggerHaptic('complete')
+      }
     }
-  }, [left, s.restEnd, s.pausedAt])
+  }, [left, s.restEnd, s.pausedAt, now])
 
   const adjustRest = (deltaSec: number) =>
     save((prev) => {

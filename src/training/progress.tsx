@@ -397,9 +397,11 @@ export function Graph({
   const selected = points[index]
   const allValues = [...points.map((x) => x.value), ...(overlay ?? []).map((x) => x.value)]
   const max = Math.max(1, ...allValues) * 1.1
-  const width = Math.max(300, points.length * 45)
-  const x = (i: number) =>
-    points.length === 1 ? width / 2 : 24 + (i * (width - 48)) / (points.length - 1)
+  // Cap SVG width well under mobile GPU max texture limits (4096px) for large imported histories.
+  const width = Math.min(3200, Math.max(300, points.length * 45))
+  const stepX = points.length > 1 ? (width - 48) / (points.length - 1) : 0
+  const labelStride = stepX > 0 ? Math.max(1, Math.ceil(40 / stepX)) : 1
+  const x = (i: number) => (points.length === 1 ? width / 2 : 24 + i * stepX)
   const y = (v: number) => 160 - (140 * v) / max
   const path = points.map((p, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(p.value)).join(' ')
   const overlayPath =
@@ -462,9 +464,11 @@ export function Graph({
                 r={index === i ? 6 : 4}
                 fill={index === i ? '#e3b968' : '#59d5a1'}
               />
-              <text x={x(i)} y={181} fill="#bfc7d3" textAnchor="middle" fontSize="10">
-                {p.date.slice(5).replace('-', '/')}
-              </text>
+              {(i % labelStride === 0 || i === points.length - 1) && (
+                <text x={x(i)} y={181} fill="#bfc7d3" textAnchor="middle" fontSize="10">
+                  {p.date.slice(5).replace('-', '/')}
+                </text>
+              )}
               <rect
                 x={x(i) - 21}
                 width="42"

@@ -30,7 +30,11 @@ async function localPhoto(file: File) {
   canvas.height = Math.max(1, Math.round(scale * img.height))
   canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
   img.close()
-  return canvas.toDataURL('image/jpeg', 0.8)
+  for (const quality of [0.8, 0.65, 0.5]) {
+    const out = canvas.toDataURL('image/jpeg', quality)
+    if (out.length < 1_500_000) return out
+  }
+  return canvas.toDataURL('image/jpeg', 0.4)
 }
 export function Recovery(ui: UI) {
   const t = ui.save.training
@@ -69,8 +73,12 @@ export function Recovery(ui: UI) {
   }
   async function save() {
     try {
-      checkLog(log)
-      if (await dispatch(ui, { op: 'checkin', value: log })) warn('')
+      const clamped = log.date > ui.today ? { ...log, date: ui.today } : log
+      checkLog(clamped)
+      if (await dispatch(ui, { op: 'checkin', value: clamped })) {
+        if (clamped !== log) set(clamped)
+        warn('')
+      }
     } catch (e) {
       warn((e as Error).message)
     }

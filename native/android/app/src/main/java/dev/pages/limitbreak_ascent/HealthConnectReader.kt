@@ -1,7 +1,9 @@
 package dev.pages.limitbreak_ascent
 
 import android.content.Context
+import android.os.RemoteException
 import androidx.health.connect.client.HealthConnectClient
+import kotlinx.coroutines.delay
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -28,8 +30,26 @@ import org.json.JSONObject
 class HealthConnectReader(private val context: Context) {
     private var reviewedScopes: Set<String> = emptySet()
 
-    fun isAvailable(): Boolean =
+    fun isAvailable(): Boolean = try {
         HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
+    } catch (_: Throwable) {
+        false
+    }
+
+    private suspend fun <T> withRetry(block: suspend () -> T): T {
+        var attempt = 0
+        var backoffMs = 300L
+        while (true) {
+            try {
+                return block()
+            } catch (err: RemoteException) {
+                attempt++
+                if (attempt >= 3) throw err
+                delay(backoffMs)
+                backoffMs *= 2
+            }
+        }
+    }
 
     fun permissionsFor(scopes: Set<String>): Set<String> = buildSet {
         if ("workouts" in scopes) add(HealthPermission.getReadPermission(ExerciseSessionRecord::class))
@@ -78,7 +98,9 @@ class HealthConnectReader(private val context: Context) {
             exerciseType = exerciseType,
             title = name.trim().ifBlank { "LIMITBREAK workout" }.take(100),
         )
-        HealthConnectClient.getOrCreate(context).insertRecords(listOf(record))
+        withRetry {
+            HealthConnectClient.getOrCreate(context).insertRecords(listOf(record))
+        }
         return true
     }
 
@@ -115,7 +137,7 @@ class HealthConnectReader(private val context: Context) {
         reviewedScopes = emptySet()
 
         val client = HealthConnectClient.getOrCreate(context)
-        val granted = client.permissionController.getGrantedPermissions()
+        val granted = withRetry { client.permissionController.getGrantedPermissions() }
 
         val fromInstant = Instant.ofEpochMilli(fromMs)
         val throughInstant = Instant.ofEpochMilli(throughMs)
@@ -130,40 +152,46 @@ class HealthConnectReader(private val context: Context) {
 
         val workoutPerm = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
         if ("workouts" in scopes && workoutPerm in granted) {
-            var pageToken: String? = null
-            do {
-                val response = client.readRecords(
-                    ReadRecordsRequest(
-                        recordType = ExerciseSessionRecord::class,
-                        timeRangeFilter = TimeRangeFilter.between(fromInstant, throughInstant),
-                        pageToken = pageToken,
-                    ),
-                )
-                for (record in response.records) {
-                    if (
-                        record.metadata.dataOrigin.packageName == context.packageName ||
-                        record.metadata.clientRecordId?.startsWith("limitbreak-") == true
-                    ) {
-                        continue
+            try {
+                var pageToken: String? = null
+                do {
+                    val response = withRetry {
+                        client.readRecords(
+                            ReadRecordsRequest(
+                                recordType = ExerciseSessionRecord::class,
+                                timeRangeFilter = TimeRangeFilter.between(fromInstant, throughInstant),
+                                pageToken = pageToken,
+                            ),
+                        )
                     }
-                    val started = record.startTime.toEpochMilli()
-                    val ended = record.endTime.toEpochMilli()
-                    if (started < fromMs || ended > throughMs || ended <= started) continue
-                    val seconds = (ended - started) / 1000L
-                    if (seconds < 1L) continue
-                    val rawId = record.metadata.id
-                    if (rawId.isBlank()) continue
-                    val externalId = HealthConnectWindow.sanitizeExternalId(rawId)
-                    workoutsJson.put(
-                        JSONObject()
-                            .put("uuid", externalId)
-                            .put("started", started)
-                            .put("ended", ended)
-                            .put("seconds", seconds),
-                    )
-                }
-                pageToken = response.pageToken
-            } while (pageToken != null)
+                    for (record in response.records) {
+                        if (
+                            record.metadata.dataOrigin.packageName == context.packageName ||
+                            record.metadata.clientRecordId?.startsWith("limitbreak-") == true
+                        ) {
+                            continue
+                        }
+                        val started = record.startTime.toEpochMilli()
+                        val ended = record.endTime.toEpochMilli()
+                        if (started < fromMs || ended > throughMs || ended <= started) continue
+                        val seconds = (ended - started) / 1000L
+                        if (seconds < 1L) continue
+                        val rawId = record.metadata.id
+                        if (rawId.isBlank()) continue
+                        val externalId = HealthConnectWindow.sanitizeExternalId(rawId)
+                        workoutsJson.put(
+                            JSONObject()
+                                .put("uuid", externalId)
+                                .put("started", started)
+                                .put("ended", ended)
+                                .put("seconds", seconds),
+                        )
+                    }
+                    pageToken = response.pageToken
+                } while (pageToken != null)
+            } catch (_: SecurityException) {
+                // Permission revoked concurrently; keep remaining granted scopes.
+            }
         }
 
         val startLocal = fromDate.atStartOfDay()
@@ -171,77 +199,92 @@ class HealthConnectReader(private val context: Context) {
 
         val stepsPerm = HealthPermission.getReadPermission(StepsRecord::class)
         if ("steps" in scopes && stepsPerm in granted && endLocal.isAfter(startLocal)) {
-            val buckets = client.aggregateGroupByPeriod(
-                AggregateGroupByPeriodRequest(
-                    metrics = setOf(StepsRecord.COUNT_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(startLocal, endLocal),
-                    timeRangeSlicer = Period.ofDays(1),
-                ),
-            )
-            for (bucket in buckets) {
-                val date = bucket.startTime.toLocalDate()
-                if (date.isBefore(fromDate) || date.isAfter(throughDate)) continue
-                val count = bucket.result[StepsRecord.COUNT_TOTAL] ?: continue
-                if (count >= 0L) dayBucket(date)["steps"] = count
+            try {
+                val buckets = withRetry {
+                    client.aggregateGroupByPeriod(
+                        AggregateGroupByPeriodRequest(
+                            metrics = setOf(StepsRecord.COUNT_TOTAL),
+                            timeRangeFilter = TimeRangeFilter.between(startLocal, endLocal),
+                            timeRangeSlicer = Period.ofDays(1),
+                        ),
+                    )
+                }
+                for (bucket in buckets) {
+                    val date = bucket.startTime.toLocalDate()
+                    if (date.isBefore(fromDate) || date.isAfter(throughDate)) continue
+                    val count = bucket.result[StepsRecord.COUNT_TOTAL] ?: continue
+                    if (count >= 0L) dayBucket(date)["steps"] = count
+                }
+            } catch (_: SecurityException) {
             }
         }
 
         val distancePerm = HealthPermission.getReadPermission(DistanceRecord::class)
         if ("distance" in scopes && distancePerm in granted && endLocal.isAfter(startLocal)) {
-            val buckets = client.aggregateGroupByPeriod(
-                AggregateGroupByPeriodRequest(
-                    metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.between(startLocal, endLocal),
-                    timeRangeSlicer = Period.ofDays(1),
-                ),
-            )
-            for (bucket in buckets) {
-                val date = bucket.startTime.toLocalDate()
-                if (date.isBefore(fromDate) || date.isAfter(throughDate)) continue
-                val meters = bucket.result[DistanceRecord.DISTANCE_TOTAL]?.inMeters ?: continue
-                if (meters.isFinite() && meters >= 0.0 && meters <= 1e8) {
-                    dayBucket(date)["distanceMeters"] = meters
+            try {
+                val buckets = withRetry {
+                    client.aggregateGroupByPeriod(
+                        AggregateGroupByPeriodRequest(
+                            metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                            timeRangeFilter = TimeRangeFilter.between(startLocal, endLocal),
+                            timeRangeSlicer = Period.ofDays(1),
+                        ),
+                    )
                 }
+                for (bucket in buckets) {
+                    val date = bucket.startTime.toLocalDate()
+                    if (date.isBefore(fromDate) || date.isAfter(throughDate)) continue
+                    val meters = bucket.result[DistanceRecord.DISTANCE_TOTAL]?.inMeters ?: continue
+                    if (meters.isFinite() && meters >= 0.0 && meters <= 1e8) {
+                        dayBucket(date)["distanceMeters"] = meters
+                    }
+                }
+            } catch (_: SecurityException) {
             }
         }
 
         val sleepPerm = HealthPermission.getReadPermission(SleepSessionRecord::class)
         if ("sleep" in scopes && sleepPerm in granted) {
-            val intervals = ArrayList<Pair<Long, Long>>()
-            var pageToken: String? = null
-            do {
-                val response = client.readRecords(
-                    ReadRecordsRequest(
-                        recordType = SleepSessionRecord::class,
-                        timeRangeFilter = TimeRangeFilter.between(fromInstant, throughInstant),
-                        pageToken = pageToken,
-                    ),
-                )
-                for (record in response.records) {
-                    if (record.stages.isNotEmpty()) {
-                        for (stage in record.stages) {
-                            if (stage.stage in ASLEEP_STAGES) {
-                                intervals.add(
-                                    stage.startTime.toEpochMilli() to stage.endTime.toEpochMilli(),
-                                )
-                            }
-                        }
-                    } else {
-                        intervals.add(
-                            record.startTime.toEpochMilli() to record.endTime.toEpochMilli(),
+            try {
+                val intervals = ArrayList<Pair<Long, Long>>()
+                var pageToken: String? = null
+                do {
+                    val response = withRetry {
+                        client.readRecords(
+                            ReadRecordsRequest(
+                                recordType = SleepSessionRecord::class,
+                                timeRangeFilter = TimeRangeFilter.between(fromInstant, throughInstant),
+                                pageToken = pageToken,
+                            ),
                         )
                     }
-                }
-                pageToken = response.pageToken
-            } while (pageToken != null)
+                    for (record in response.records) {
+                        if (record.stages.isNotEmpty()) {
+                            for (stage in record.stages) {
+                                if (stage.stage in ASLEEP_STAGES) {
+                                    intervals.add(
+                                        stage.startTime.toEpochMilli() to stage.endTime.toEpochMilli(),
+                                    )
+                                }
+                            }
+                        } else {
+                            intervals.add(
+                                record.startTime.toEpochMilli() to record.endTime.toEpochMilli(),
+                            )
+                        }
+                    }
+                    pageToken = response.pageToken
+                } while (pageToken != null)
 
-            val byDay = HealthConnectWindow.splitSleepByLocalDay(intervals, fromMs, throughMs, zone)
-            for ((date, minutes) in byDay) {
-                if (date.isBefore(fromDate) || date.isAfter(throughDate)) continue
-                val rounded = (minutes * 100.0).roundToLong() / 100.0
-                if (rounded.isFinite() && rounded >= 0.0 && rounded <= 1560.0) {
-                    dayBucket(date)["sleepMinutes"] = rounded
+                val byDay = HealthConnectWindow.splitSleepByLocalDay(intervals, fromMs, throughMs, zone)
+                for ((date, minutes) in byDay) {
+                    if (date.isBefore(fromDate) || date.isAfter(throughDate)) continue
+                    val rounded = (minutes * 100.0).roundToLong() / 100.0
+                    if (rounded.isFinite() && rounded >= 0.0 && rounded <= 1560.0) {
+                        dayBucket(date)["sleepMinutes"] = rounded
+                    }
                 }
+            } catch (_: SecurityException) {
             }
         }
 

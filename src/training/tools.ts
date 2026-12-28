@@ -1,3 +1,4 @@
+import { androidPlayRestChime, isAndroidHost } from '../android.ts'
 import { isDistanceMethod, isTimedMethod, type Exercise, type SetLine } from './library.ts'
 import type { Unit } from './model.ts'
 
@@ -185,6 +186,10 @@ export function formatPace(distance: number | undefined, seconds: number, unit: 
 }
 
 export function playRestChime() {
+  if (isAndroidHost()) {
+    void androidPlayRestChime()
+    return
+  }
   if (typeof window === 'undefined') return
   const Ctx =
     window.AudioContext ||
@@ -209,7 +214,7 @@ export function playRestChime() {
       osc.start(now + offset)
       osc.stop(now + offset + 0.15)
     }
-    setTimeout(() => void ctx.close().catch(() => {}), 500)
+    setTimeout(() => void ctx.close().catch(() => {}), 380)
   } catch {
     /* Ignore browser autoplay restrictions. */
   }

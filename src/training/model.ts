@@ -106,7 +106,7 @@ export const estimate1RM = (weight: number, reps: number) =>
     ? 0
     : reps === 1
       ? round(weight)
-      : round(weight * (1 + Math.min(reps, 30) / 30))
+      : round(weight * (1 + Math.min(reps, 15) / 30))
 export function movement(t: Training, id: string) {
   const e = library.find((x) => x.id === id) ?? t.custom.find((x) => x.id === id)
   if (!e) throw Error('Exercise not found.')

@@ -19,8 +19,15 @@ import {
   type Workout,
 } from './model.ts'
 
+const FORMULA_LEAD = /^[=+\-@\t\r]/
+
 const csvEscape = (v: unknown): string => {
-  const s = v === undefined || v === null ? '' : String(v)
+  const raw = v === undefined || v === null ? '' : String(v)
+  // Prevent spreadsheet formula injection in text fields while keeping negative numbers intact.
+  const s =
+    typeof v === 'string' && FORMULA_LEAD.test(raw) && !/^-?\d+(\.\d+)?$/.test(raw)
+      ? "'" + raw
+      : raw
   return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
 }
 
@@ -215,12 +222,55 @@ export function foodToCsv(foods: FoodEntry[]): string {
   return rows.join('\n')
 }
 
+function detectDelimiter(headerLine: string): string {
+  let commas = 0
+  let semis = 0
+  let tabs = 0
+  let inQuotes = false
+  for (let i = 0; i < headerLine.length; i++) {
+    const ch = headerLine[i]
+    if (ch === '"') inQuotes = !inQuotes
+    else if (!inQuotes) {
+      if (ch === ',') commas++
+      else if (ch === ';') semis++
+      else if (ch === '\t') tabs++
+    }
+  }
+  if (semis > commas && semis >= tabs) return ';'
+  if (tabs > commas && tabs > semis) return '\t'
+  return ','
+}
+
+function parseLocaleNumber(raw: string): number {
+  const trimmed = raw.trim().replace(/\s+/g, '')
+  if (!trimmed) return NaN
+  // Handle European decimals like "82,5" vs thousands separators like "1,250.5" or "1.250,5".
+  if (trimmed.includes(',') && trimmed.includes('.')) {
+    const normalized =
+      trimmed.lastIndexOf(',') > trimmed.lastIndexOf('.')
+        ? trimmed.replaceAll('.', '').replace(',', '.')
+        : trimmed.replaceAll(',', '')
+    return Number(normalized)
+  }
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(',')
+    if (parts.length === 2 && parts[1].length <= 3) {
+      return Number(parts[0] + '.' + parts[1])
+    }
+    return Number(trimmed.replaceAll(',', ''))
+  }
+  return Number(trimmed)
+}
+
 function parseCsvRows(text: string): string[][] {
+  const clean = text.replace(/^\uFEFF/, '')
+  const firstBreak = clean.search(/[\r\n]/)
+  const firstLine = firstBreak === -1 ? clean : clean.slice(0, firstBreak)
+  const delim = detectDelimiter(firstLine)
   const rows: string[][] = []
   let row: string[] = []
   let cell = ''
   let inQuotes = false
-  const clean = text.replace(/^\uFEFF/, '')
   for (let i = 0; i < clean.length; i++) {
     const ch = clean[i]
     if (inQuotes) {
@@ -234,7 +284,7 @@ function parseCsvRows(text: string): string[][] {
       }
     } else if (ch === '"') {
       inQuotes = true
-    } else if (ch === ',') {
+    } else if (ch === delim) {
       row.push(cell)
       cell = ''
     } else if (ch === '\n' || ch === '\r') {
@@ -255,9 +305,15 @@ function parseCsvRows(text: string): string[][] {
 }
 
 function parseClockSeconds(raw: string): number {
-  const trimmed = raw.trim()
+  const trimmed = raw.trim().toLowerCase()
   if (!trimmed) return 0
-  if (/^\d+(\.\d+)?$/.test(trimmed)) return Math.round(Number(trimmed))
+  const plain = parseLocaleNumber(trimmed)
+  if (Number.isFinite(plain) && plain >= 0) return Math.round(plain)
+  // Handle Strong / Hevy human durations like "1h 12m 30s" or "45m".
+  const hms = trimmed.match(/^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m(?:in)?)?\s*(?:(\d+)\s*s(?:ec)?)?$/)
+  if (hms && (hms[1] || hms[2] || hms[3])) {
+    return Number(hms[1] ?? 0) * 3600 + Number(hms[2] ?? 0) * 60 + Number(hms[3] ?? 0)
+  }
   const parts = trimmed.split(':').map((p) => Number(p))
   if (parts.some((n) => !Number.isFinite(n) || n < 0)) return 0
   if (parts.length === 3) return Math.round(parts[0] * 3600 + parts[1] * 60 + parts[2])
@@ -268,9 +324,11 @@ function parseClockSeconds(raw: string): number {
 function parseDatePart(raw: string): { date: string; started: number } | undefined {
   const trimmed = raw.trim()
   if (!trimmed) return undefined
-  const isoMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})/)
+  const isoMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}(?::\d{2})?))?/)
   if (isoMatch && validDay(isoMatch[1])) {
-    const parsed = Date.parse(trimmed.includes('T') ? trimmed : trimmed.replace(' ', 'T'))
+    // Anchor date-only strings to local noon so UTC offsets never shift the workout into the previous day.
+    const localIso = isoMatch[2] ? `${isoMatch[1]}T${isoMatch[2]}` : `${isoMatch[1]}T12:00:00`
+    const parsed = Date.parse(localIso)
     const started = Number.isFinite(parsed) ? parsed : +new Date(isoMatch[1] + 'T12:00:00')
     return { date: isoMatch[1], started }
   }
@@ -320,9 +378,9 @@ export function parseWorkoutCsv(
   const weightAnyIdx = col('weight')
   const repsIdx = col('reps')
   const distKmIdx = col('distance (km)', 'distance_km')
-  const distMiIdx = col('distance (mi)', 'distance_mi')
+  const distMiIdx = col('distance (mi)', 'distance_mi', 'distance_miles')
   const distAnyIdx = col('distance')
-  const secIdx = col('seconds', 'duration_seconds', 'time')
+  const secIdx = col('seconds', 'duration_seconds', 'duration', 'time')
   const rpeIdx = col('rpe')
   const notesIdx = col('workout notes', 'notes')
   const unitIdx = col('weight unit', 'unit')
@@ -432,9 +490,13 @@ export function parseWorkoutCsv(
       else if (u === 'lb' || u === 'lbs') unit = 'lb'
     }
 
-    const weightVal = rawWeight ? Math.min(100000, Math.max(0, Number(rawWeight) || 0)) : 0
+    const weightVal = rawWeight
+      ? Math.min(100000, Math.max(0, parseLocaleNumber(rawWeight) || 0))
+      : 0
     const repsVal =
-      repsIdx >= 0 ? Math.min(100000, Math.max(0, Math.floor(Number(get(repsIdx)) || 0))) : 0
+      repsIdx >= 0
+        ? Math.min(100000, Math.max(0, Math.floor(parseLocaleNumber(get(repsIdx)) || 0)))
+        : 0
     let rawDist = ''
     if (distKmIdx >= 0 && get(distKmIdx)) {
       distUnit = 'kg'
@@ -446,7 +508,7 @@ export function parseWorkoutCsv(
       distUnit = unit
       rawDist = get(distAnyIdx)
     }
-    const distVal = rawDist ? Math.min(10000, Math.max(0, Number(rawDist) || 0)) : 0
+    const distVal = rawDist ? Math.min(10000, Math.max(0, parseLocaleNumber(rawDist) || 0)) : 0
     const secVal = secIdx >= 0 ? Math.min(86400, parseClockSeconds(get(secIdx))) : 0
 
     if (weightVal <= 0 && repsVal <= 0 && distVal <= 0 && secVal <= 0) {
@@ -486,7 +548,7 @@ export function parseWorkoutCsv(
       bucket.blocks.set(ex.id, block)
     }
 
-    const rpeRaw = rpeIdx >= 0 && get(rpeIdx) ? Number(get(rpeIdx)) : NaN
+    const rpeRaw = rpeIdx >= 0 && get(rpeIdx) ? parseLocaleNumber(get(rpeIdx)) : NaN
     const rpe =
       Number.isFinite(rpeRaw) && rpeRaw >= 6 && rpeRaw <= 10
         ? Math.round(rpeRaw * 2) / 2

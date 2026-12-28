@@ -79,13 +79,14 @@ export type TrendPoint = { date: string; value: number; id: string }
 
 export function movingAverage(points: TrendPoint[], windowDays = 7): TrendPoint[] {
   if (!points.length) return []
-  return points.map((p, i) => {
+  const ordered = points.slice().sort((a, b) => a.date.localeCompare(b.date))
+  return ordered.map((p, i) => {
     const start = shift(p.date, 1 - windowDays)
     let sum = 0
     let count = 0
     for (let j = i; j >= 0; j--) {
-      if (points[j].date < start) break
-      sum += points[j].value
+      if (ordered[j].date < start) break
+      sum += ordered[j].value
       count++
     }
     return { date: p.date, value: round(sum / count), id: p.id + '-ma' }

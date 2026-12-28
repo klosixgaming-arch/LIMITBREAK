@@ -22,6 +22,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.GeolocationPermissions
 import android.webkit.JsResult
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -301,7 +302,7 @@ class MainActivity : AppCompatActivity() {
             allowFileAccess = false
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            mediaPlaybackRequiresUserGesture = false
+            mediaPlaybackRequiresUserGesture = true
             setSupportMultipleWindows(false)
             setGeolocationEnabled(true)
             builtInZoomControls = false
@@ -329,6 +330,27 @@ class MainActivity : AppCompatActivity() {
                 }
                 return true
             }
+
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail,
+            ): Boolean {
+                // Gracefully recover from Android WebView renderer OOM/crash without force-closing;
+                // all workouts and saves live in IndexedDB so reloading resumes seamlessly.
+                if (view == webView) {
+                    rootLayout.removeView(view)
+                    view.destroy()
+                    val fresh = WebView(this@MainActivity).apply {
+                        setBackgroundColor(ContextCompat.getColor(context, R.color.obsidian))
+                        overScrollMode = View.OVER_SCROLL_NEVER
+                    }
+                    configureWebView(fresh)
+                    webView = fresh
+                    rootLayout.addView(fresh, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                    fresh.loadUrl(getString(R.string.launch_url))
+                }
+                return true
+            }
         }
 
         view.webChromeClient = object : WebChromeClient() {
@@ -341,12 +363,16 @@ class MainActivity : AppCompatActivity() {
                 pendingFileCallback = filePathCallback
                 val accept = fileChooserParams.acceptTypes
                     .mapNotNull { it?.trim()?.takeIf { s -> s.isNotEmpty() } }
-                val mimeTypes = accept.filter { it.contains('/') }
+                val mediaOnly = accept.isNotEmpty() && accept.all {
+                    it.startsWith("image/") || it.startsWith("audio/") || it.startsWith("video/")
+                }
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
-                    type = if (mimeTypes.size == 1 && accept.size == 1) mimeTypes.first() else "*/*"
-                    if (mimeTypes.size > 1 && mimeTypes.size == accept.size) {
-                        putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toTypedArray())
+                    // Use "*/*" for document/data types (.json, .csv, .gpx, .gguf) so Android OEM
+                    // file pickers never grey out backups or workout exports tagged octet-stream.
+                    type = if (mediaOnly && accept.size == 1) accept.first() else "*/*"
+                    if (mediaOnly && accept.size > 1) {
+                        putExtra(Intent.EXTRA_MIME_TYPES, accept.toTypedArray())
                     }
                     if (fileChooserParams.mode == FileChooserParams.MODE_OPEN_MULTIPLE) {
                         putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
@@ -697,6 +723,13 @@ class MainActivity : AppCompatActivity() {
             "restTimer.cancel" -> {
                 pendingRestSchedule = null
                 RestTimerNotifier.cancel(applicationContext)
+                replyOk(replyProxy, id, true)
+            }
+
+            "restChime" -> {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    AudioChime.play(applicationContext)
+                }
                 replyOk(replyProxy, id, true)
             }
 

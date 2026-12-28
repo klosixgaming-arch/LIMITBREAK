@@ -37,6 +37,7 @@ import {
   androidHealthRequestWrite,
   androidHealthWriteWorkout,
   androidKeepScreenOn,
+  androidPlayRestChime,
   androidScheduleRestTimer,
   androidCancelRestTimer,
   androidUpdateWidget,
@@ -549,4 +550,81 @@ test('PR3 regression guards: CSV non-ASCII/re-import/distance units, self-closin
   const rt = parseBackup(JSON.stringify({ version: 5, save: s }))
   assert.equal(rt.training.history.length, 3)
   assert.equal(rt.realm.savedFoods?.length, 1)
+})
+
+test('industry-wide fitness app regressions: European CSV (; + comma decimals), local-noon timezone anchoring, CSV formula neutralization, 1RM cap, unsorted moving average and Android restChime', async () => {
+  const s = fresh()
+  // 1. European Strong/Hevy CSV with semicolons, comma decimal weights/RPE, human duration and date-only timestamp
+  const euCsv = [
+    'Date;Workout Name;Exercise Name;Set Order;Weight (kg);Reps;Duration;RPE;Workout Notes',
+    '2026-03-10;Oberkörper;Bench press;1;82,5;8;;8,5;=SUM(A1:A2)',
+    '2026-03-10;Oberkörper;Plank;1;;;1m 30s;;+5s next week',
+  ].join('\n')
+  const eu = parseWorkoutCsv(euCsv, s.training, 'kg', today)
+  assert.equal(eu.workouts.length, 1)
+  const w = eu.workouts[0]
+  assert.equal(w.date, '2026-03-10')
+  // Local-noon anchor prevents UTC-offset off-by-one day shifts in Western timezones
+  assert.equal(day(new Date(w.started)), '2026-03-10')
+  assert.equal(w.blocks[0].sets[0].weight, 82.5)
+  assert.equal(w.blocks[0].sets[0].rpe, 8.5)
+  assert.equal(w.blocks[1].sets[0].seconds, 90)
+  train(s, { op: 'importExternal', workouts: eu.workouts, custom: eu.custom }, now)
+
+  // 2. CSV export neutralizes leading spreadsheet formula characters (=, +, -, @)
+  const exportedWorkouts = workoutsToCsv(s.training, 'kg')
+  assert.ok(exportedWorkouts.includes("'=SUM(A1:A2)"))
+  const exportedFood = foodToCsv([
+    {
+      id: 'f1',
+      name: '=HYPERLINK("http://evil")',
+      kind: 'Food',
+      meal: 'Lunch',
+      date: today,
+      time: '12:00',
+      servings: 1,
+      portion: '1 bowl',
+      notes: '@cmd',
+    },
+  ])
+  assert.ok(exportedFood.includes("'=HYPERLINK"))
+  assert.ok(exportedFood.includes("'@cmd"))
+
+  // 3. Epley 1RM caps high-rep pump sets at 15 reps so 30-rep burnout sets never beat heavy lifts
+  assert.equal(estimate1RM(40, 30), estimate1RM(40, 15))
+  assert.equal(estimate1RM(100, 5), 116.67)
+
+  // 4. movingAverage handles out-of-order input defensively
+  const avg = movingAverage(
+    [
+      { date: '2026-03-15', value: 78, id: 'b' },
+      { date: '2026-03-14', value: 80, id: 'a' },
+    ],
+    7,
+  )
+  assert.equal(avg[0].date, '2026-03-14')
+  assert.equal(avg[1].value, 79)
+
+  // 5. Android transient-duck rest chime routes via native bridge
+  const calls = []
+  const prevWin = globalThis.window
+  const mockChannel = {
+    onmessage: null,
+    postMessage(raw) {
+      const req = JSON.parse(raw)
+      calls.push(req.method)
+      setTimeout(() => {
+        mockChannel.onmessage?.({ data: JSON.stringify({ id: req.id, ok: true, result: true }) })
+      }, 0)
+    },
+  }
+  globalThis.window = { limitbreakNative: mockChannel }
+  resetAndroidBridgeForTests()
+  try {
+    await androidPlayRestChime()
+    assert.deepEqual(calls, ['restChime'])
+  } finally {
+    resetAndroidBridgeForTests()
+    globalThis.window = prevWin
+  }
 })

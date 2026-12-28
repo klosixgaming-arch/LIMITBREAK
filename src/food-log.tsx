@@ -733,7 +733,7 @@ export function FoodLog(ui: UI) {
   const targets = realm.nutritionTargets
   const metric = ui.p.units === 'Metric'
   const [chosen, choose] = useState('')
-  const date = chosen || today
+  const date = chosen && chosen <= today ? chosen : today
   const [view, setView] = useState<'Diary' | 'My Foods' | 'History'>('Diary')
   const [query, search] = useState('')
   const [limit, more] = useState(30)

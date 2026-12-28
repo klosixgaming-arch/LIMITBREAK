@@ -144,6 +144,11 @@ export async function androidCancelRestTimer() {
   await callAndroid('restTimer.cancel', {}, 5000).catch(() => {})
 }
 
+export async function androidPlayRestChime() {
+  if (!isAndroidHost()) return
+  await callAndroid('restChime', {}, 3000).catch(() => {})
+}
+
 export type WidgetSnapshot = {
   name: string
   level: number

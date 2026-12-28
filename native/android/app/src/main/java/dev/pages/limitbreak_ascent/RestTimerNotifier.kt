@@ -25,6 +25,9 @@ object RestTimerNotifier {
     private const val NOTIF_COMPLETE_ID = 4102
     private const val ALARM_REQUEST_CODE = 4103
     private const val MAX_REST_MS = 24L * 3_600_000L
+    private const val PREFS = "limitbreak_rest_prefs"
+    private const val KEY_END = "rest_end_ms"
+    private const val KEY_TITLE = "rest_title"
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -65,6 +68,11 @@ object RestTimerNotifier {
         }
         ensureChannels(context)
         val safeTitle = title.trim().ifBlank { context.getString(R.string.app_name) }.take(80)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_END, endAtMs)
+            .putString(KEY_TITLE, safeTitle)
+            .apply()
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pending = alarmPendingIntent(context, safeTitle)
         alarmManager.cancel(pending)
@@ -93,6 +101,7 @@ object RestTimerNotifier {
     }
 
     fun cancel(context: Context) {
+        clearPersisted(context)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.cancel(alarmPendingIntent(context, ""))
         val nm = NotificationManagerCompat.from(context)
@@ -100,7 +109,19 @@ object RestTimerNotifier {
         nm.cancel(NOTIF_COMPLETE_ID)
     }
 
+    fun rescheduleIfPending(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val endAtMs = prefs.getLong(KEY_END, 0L)
+        val title = prefs.getString(KEY_TITLE, "") ?: ""
+        if (endAtMs > System.currentTimeMillis() + 500L) {
+            schedule(context, endAtMs, title)
+        } else if (endAtMs > 0L) {
+            clearPersisted(context)
+        }
+    }
+
     fun showComplete(context: Context, title: String) {
+        clearPersisted(context)
         ensureChannels(context)
         val nm = NotificationManagerCompat.from(context)
         nm.cancel(NOTIF_ONGOING_ID)
@@ -120,6 +141,14 @@ object RestTimerNotifier {
         } catch (_: SecurityException) {
             // Permission revoked.
         }
+    }
+
+    private fun clearPersisted(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_END)
+            .remove(KEY_TITLE)
+            .apply()
     }
 
     private fun alarmPendingIntent(context: Context, title: String): PendingIntent {
